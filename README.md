@@ -16,7 +16,7 @@ Prácticas guiadas paso a paso, publicadas con GitHub Pages y ordenadas por cate
 - [Práctica 7. Linux: procesos y red con ps, top, ss y netstat](linux-procesos-red/)
 - [Práctica 8. Linux: logs, journalctl y auth.log](linux-logs/)
 - [Práctica 9. Linux: endurecer una VM con ufw, SSH con clave y menos servicios](linux-endurecer/)
-- [Práctica 12. Linux: expresiones regulares para analizar logs e IOC](linux-regex/)
+- [Práctica 12. Linux: expresiones regulares con grep, sed y awk](linux-regex/)
 
 ## Análisis de tráfico con Wireshark
 - [Práctica 10. Wireshark: leer tráfico de red](wireshark-trafico/)
