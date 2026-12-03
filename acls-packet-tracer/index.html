@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Práctica 4: ACLs en Packet Tracer</title>
+<style>
+:root{--bg:#f4f1ec;--panel:#fffdf9;--ink:#1d2328;--mute:#5d666e;--line:#d9d3c8;--acc:#0d6b66;--ok:#1b6e3a;--code:#ebe6dc;--hi:#fff1c2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:800px;margin:0 auto;padding:22px 16px 70px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.3rem;margin:34px 0 6px}
+h3{font-size:1.05rem;margin:0 0 6px;font-family:system-ui,sans-serif}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+code{font-family:Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px}
+.note{background:var(--hi);padding:10px 14px;margin:14px 0;font-size:.95rem}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;display:flex;gap:12px;align-items:center;font:.9rem system-ui,sans-serif;border-bottom:1px solid var(--line)}
+.prog{flex:1;height:8px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.btn{display:inline-block;background:var(--acc);color:var(--bg);padding:8px 14px;text-decoration:none;font:600 .92rem system-ui,sans-serif;border:0;cursor:pointer}
+.btn:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #d99a00;outline-offset:2px}
+.step{background:var(--panel);border:1px solid var(--line);padding:16px;margin:14px 0}
+.step.done{border-left:5px solid var(--ok)}
+.why{color:var(--mute);font-size:.95rem}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+.q{border-left:3px solid var(--acc);padding-left:12px;margin:12px 0;font-weight:600}
+textarea{width:100%;min-height:64px;padding:8px;background:var(--code);color:var(--ink);border:1px solid var(--line);font:.92rem Consolas,Menlo,monospace}
+details{margin:8px 0}summary{cursor:pointer;color:var(--acc);font:600 .92rem system-ui,sans-serif}
+details div{padding:8px 0 0;font-size:.95rem}
+label.chk{display:block;margin-top:10px;font:.92rem system-ui,sans-serif;cursor:pointer}
+.tpl{white-space:pre-wrap}
+pre{background:var(--code);padding:10px 12px;overflow-x:auto;font:.85rem/1.5 Consolas,Menlo,monospace;white-space:pre;margin:8px 0}.wrap{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font:.88rem system-ui,sans-serif}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}svg{max-width:100%;height:auto;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>Práctica 4. ACLs en Cisco Packet Tracer</h1>
+<p class="mute">Configuras y compruebas listas de control de acceso (ACL) en tu propio Packet Tracer, paso a paso. Cada paso trae su pregunta; escribe tu respuesta antes de abrir la solución.</p>
+
+<div class="note"><b>Antes de empezar.</b> Esta práctica se hace en Cisco Packet Tracer, sin conexión a internet. No puedo generarte el archivo .pkt, así que la Parte 1 monta la red con comandos para copiar y pegar. Los menús y el comportamiento de algunos mensajes (por ejemplo, cómo se ve un ping bloqueado) cambian entre versiones de Packet Tracer: si algo es distinto en la tuya, anótalo.</div>
+
+<div class="bar"><span id="sc">0 / 0 pasos</span><div class="prog"><i id="pb"></i></div></div>
+<div id="root"></div>
+
+<h2>Mi configuración final</h2>
+<p class="mute">Pega aquí tus comandos finales (ACL e interfaz) para repasarlos más adelante. Se guarda en tu navegador.</p>
+<textarea id="tpl" class="tpl" style="min-height:230px" aria-label="Mi configuración final"></textarea>
+</main>
+
+<script>
+var TOPO=`<div class="wrap"><svg viewBox="0 0 760 300" role="img" aria-label="Topología: tres PCs y SW1 conectados a G0/0 de R1; SW2 con Server1 y Server2 conectado a G0/1" style="min-width:560px;font:12px system-ui,sans-serif"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M100 47H190V147M100 147H190M100 247H190V147M270 147H340M430 147H500M580 147H615V77H650M615 147V227H650"/></g><g fill="var(--panel)" stroke="currentColor" stroke-width="1.5"><rect x="10" y="30" width="90" height="34"/><rect x="10" y="130" width="90" height="34"/><rect x="10" y="230" width="90" height="34"/><rect x="190" y="130" width="80" height="34"/><rect x="340" y="120" width="90" height="54"/><rect x="500" y="130" width="80" height="34"/><rect x="650" y="60" width="100" height="34"/><rect x="650" y="210" width="100" height="34"/></g><g fill="currentColor" text-anchor="middle"><text x="55" y="52">PC1</text><text x="55" y="152">PC2</text><text x="55" y="252">PC3</text><text x="230" y="152">SW1</text><text x="385" y="152">R1</text><text x="540" y="152">SW2</text><text x="700" y="82">Server1</text><text x="700" y="232">Server2</text><text x="55" y="80" font-size="11">192.168.10.11</text><text x="55" y="180" font-size="11">192.168.10.12</text><text x="55" y="280" font-size="11">192.168.10.13</text><text x="700" y="110" font-size="11">192.168.20.10</text><text x="700" y="260" font-size="11">192.168.20.20</text><text x="305" y="132" font-size="11">G0/0</text><text x="465" y="132" font-size="11">G0/1</text><text x="305" y="170" font-size="11">.10.1</text><text x="465" y="170" font-size="11">.20.1</text><text x="385" y="100" font-size="11">LAN 192.168.10.0/24 | DMZ 192.168.20.0/24</text></g></svg></div>`;
+var ADDR=`<div class="wrap"><table><tr><th>Dispositivo</th><th>Interfaz</th><th>IP</th><th>Máscara</th><th>Puerta de enlace</th></tr><tr><td>R1</td><td>G0/0</td><td>192.168.10.1</td><td>255.255.255.0</td><td>—</td></tr><tr><td>R1</td><td>G0/1</td><td>192.168.20.1</td><td>255.255.255.0</td><td>—</td></tr><tr><td>PC1</td><td>NIC</td><td>192.168.10.11</td><td>255.255.255.0</td><td>192.168.10.1</td></tr><tr><td>PC2</td><td>NIC</td><td>192.168.10.12</td><td>255.255.255.0</td><td>192.168.10.1</td></tr><tr><td>PC3</td><td>NIC</td><td>192.168.10.13</td><td>255.255.255.0</td><td>192.168.10.1</td></tr><tr><td>Server1</td><td>NIC</td><td>192.168.20.10</td><td>255.255.255.0</td><td>192.168.20.1</td></tr><tr><td>Server2</td><td>NIC</td><td>192.168.20.20</td><td>255.255.255.0</td><td>192.168.20.1</td></tr></table></div>`;
+
+var P=[
+{t:"Parte 0. Ideas que usarás",intro:"ACL (lista de control de acceso): lista ordenada de reglas permit y deny. El router la recorre de arriba abajo y gana la primera regla que coincide. Al final siempre hay un deny implícito. Wildcard: máscara inversa; un 0 significa que ese bit debe coincidir y un 1 que da igual, así que 0.0.0.255 equivale a una red /24. Colocación: las ACL extendidas se ponen cerca del origen del tráfico y las estándar cerca del destino. Sentido: in filtra lo que entra por la interfaz y out lo que sale.",steps:[]},
+
+{t:"Parte 1. Preparar la red en Packet Tracer",intro:"No puedo generarte el archivo .pkt, así que esta parte monta la red en unos diez minutos. Después ya solo te quedan las ACL. Si tienes una topología parecida, adapta las IPs.",x:TOPO+ADDR,steps:[
+{t:"1.1 Colocar y cablear",why:"Una red sencilla con dos redes conectadas directamente evita configurar enrutamiento.",d:["Coloca un router 2911, dos switches 2960, tres PCs y dos Servers.","Con cable de cobre directo: PC1, PC2 y PC3 a SW1; SW1 a G0/0 de R1; Server1 y Server2 a SW2; SW2 a G0/1 de R1.","Espera a que todos los enlaces se pongan en verde."],q:"¿Por qué no hace falta configurar los switches ni rutas estáticas en R1?",a:"Los switches funcionan por defecto como dispositivos de capa 2. R1 tiene las dos redes conectadas directamente, así que ya sabe cómo llegar a ambas sin rutas."},
+{t:"1.2 Configurar PCs y servidores",why:"Sin direccionamiento no hay nada que filtrar.",d:["En cada PC y Server abre Desktop, IP Configuration y pon la IP, la máscara y la puerta de enlace de la tabla.","La puerta de enlace es siempre la IP de R1 en esa red."],q:"¿Qué puerta de enlace usa Server2 y por qué no la de la LAN?",a:"192.168.20.1, la IP de G0/1. Cada dispositivo debe usar como puerta de enlace la interfaz del router que está en su propia red."},
+{t:"1.3 Configurar R1",why:"Solo se configuran las dos interfaces.",c:`enable
+configure terminal
+hostname R1
+interface g0/0
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+interface g0/1
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+end
+show ip interface brief`,d:["Abre la pestaña CLI de R1 y pega los comandos.","Guarda el proyecto de Packet Tracer (Ctrl + S) al terminar cada parte."],q:"¿Qué debes ver en la última línea de cada interfaz y qué comando lo comprueba?",a:"El comando es show ip interface brief y las dos interfaces deben aparecer con Status up y Protocol up."},
+{t:"1.4 Probar antes de filtrar",why:"Si algo falla ahora, no es culpa de las ACL.",d:["Desde cada PC haz ping a Server1 y a Server2.","Desde PC1 abre Desktop, Web Browser y entra en http://192.168.20.10.","Desde PC2, en el Command Prompt, escribe ftp 192.168.20.20 (usuario cisco, contraseña cisco)."],q:"¿Qué debe funcionar antes de aplicar ninguna ACL y por qué conviene comprobarlo?",a:"Todo debe funcionar. Así sabes que cualquier fallo posterior lo provoca la ACL. El primer ping suele fallar por ARP; repítelo."}
+]},
+
+{t:"Parte 2. Configurar y aplicar una ACL extendida con nombre",intro:"Vas a crear una sola ACL en R1 llamada FILTRO-DMZ que cumpla esta política. El orden de las líneas importa.",x:`<ol><li>PC1 no puede usar HTTP ni HTTPS hacia ninguna máquina de la DMZ.</li><li>PC2 no puede usar FTP hacia Server2 (a Server1 sí).</li><li>PC3 no puede hacer ping a la DMZ.</li><li>Todo lo demás se permite.</li></ol>`,steps:[
+{t:"2.1 Crear la ACL",why:"El nombre te permite editarla después con facilidad.",d:["En R1, entra en modo de configuración global."],q:"Escribe el comando que crea la ACL extendida con nombre FILTRO-DMZ.",a:"<code>R1(config)# ip access-list extended FILTRO-DMZ</code>. El prompt cambia a <code>R1(config-ext-nacl)#</code>."},
+{t:"2.2 Bloquear la web de PC1",why:"Usarás la red entera de la DMZ como destino con su wildcard.",d:["Origen: solo PC1 (usa host).","Destino: la red 192.168.20.0 con wildcard.","Haz una línea para el puerto 80 y otra para el 443."],q:"Escribe las dos líneas que bloquean HTTP y HTTPS de PC1 a toda la DMZ.",a:`<pre>deny tcp host 192.168.10.11 192.168.20.0 0.0.0.255 eq 80
+deny tcp host 192.168.10.11 192.168.20.0 0.0.0.255 eq 443</pre>El wildcard 0.0.0.255 cubre los 256 hosts de la DMZ. Con host acotas el origen a una sola máquina.`},
+{t:"2.3 Bloquear el FTP de PC2 a Server2",why:"Aquí el destino es una sola máquina.",d:["FTP usa el puerto TCP 21."],q:"Escribe la línea que bloquea FTP de PC2 solo a Server2.",a:"<code>deny tcp host 192.168.10.12 host 192.168.20.20 eq 21</code>. Con host en el destino, Server1 sigue accesible."},
+{t:"2.4 Bloquear el ping de PC3",why:"ICMP no tiene puertos.",d:["Usa el protocolo icmp y no pongas eq."],q:"Escribe la línea que bloquea el ICMP de PC3 a toda la DMZ.",a:"<code>deny icmp host 192.168.10.13 192.168.20.0 0.0.0.255</code>"},
+{t:"2.5 Permitir el resto",why:"Sin esta línea el deny implícito bloquearía todo.",d:["Piensa en qué pasa con el tráfico que no coincide con ninguna de las líneas anteriores."],q:"¿Qué línea falta al final y qué pasaría sin ella?",a:"<code>permit ip any any</code>. Sin ella se aplicaría el deny implícito y se bloquearía todo, incluido el tráfico que querías permitir (por ejemplo el ping de PC1 a la DMZ)."},
+{t:"2.6 Verificar antes de aplicar",why:"Es mejor detectar errores antes de que afecten al tráfico.",d:["Sal con end y ejecuta show access-lists."],q:"¿Qué número de secuencia tiene cada línea y cómo aparecen los puertos 80 y 21?",a:"Las líneas son 10, 20, 30, 40 y 50. El puerto 80 se muestra como www y el 21 como ftp. Los números de secuencia son los que te permiten insertar o borrar líneas más adelante."},
+{t:"2.7 Aplicar la ACL",why:"Dónde y en qué sentido la pongas decide si funciona.",d:["Piensa por qué interfaz entra el tráfico que quieres filtrar."],q:"¿En qué interfaz y sentido aplicas FILTRO-DMZ y por qué?",a:`En G0/0, sentido in. Las extendidas se colocan cerca del origen y todo el tráfico a filtrar entra por G0/0. Así se descarta antes de atravesar el router.<pre>interface g0/0
+ ip access-group FILTRO-DMZ in</pre>`},
+{t:"2.8 Probar cada caso",why:"Comprobar solo lo que debería fallar es la mitad de la prueba.",d:["Repite desde cada PC los accesos de la Parte 1.4: ping, web, FTP.","Prueba también https://192.168.20.10 desde PC1 (según tu versión de Packet Tracer, el navegador puede no soportar HTTPS; si no, usa los contadores)."],q:"Escribe qué pruebas fallan y cuáles funcionan: PC1 web a Server1 y Server2, PC1 ping a Server1, PC2 FTP a Server1 y Server2, PC3 ping a Server2, PC3 web a Server1.",a:`<div class="wrap"><table><tr><th>Prueba</th><th>Resultado</th></tr><tr><td>PC1 web a Server1</td><td>Bloqueada</td></tr><tr><td>PC1 web a Server2</td><td>Bloqueada</td></tr><tr><td>PC1 ping a Server1</td><td>Permitida</td></tr><tr><td>PC2 FTP a Server1</td><td>Permitida</td></tr><tr><td>PC2 FTP a Server2</td><td>Bloqueada</td></tr><tr><td>PC3 ping a Server2</td><td>Bloqueada</td></tr><tr><td>PC3 web a Server1</td><td>Permitida</td></tr></table></div>Un ping bloqueado suele mostrar Destination host unreachable o Request timed out, según la versión.`},
+{t:"2.9 Leer los contadores",why:"Los contadores te dicen qué línea ha cazado cada paquete.",d:["Ejecuta show access-lists después de las pruebas."],q:"¿Qué muestra cada línea tras las pruebas y cómo pones los contadores a cero?",a:"Cada línea muestra cuántas coincidencias (match) ha tenido. Para ponerlos a cero: <code>clear access-list counters</code>."}
+]},
+
+{t:"Parte 3. Modificar la ACL con números de secuencia",intro:"Cambiar una ACL sin borrarla entera es una habilidad básica. Los números de secuencia lo permiten.",steps:[
+{t:"3.1 Insertar una excepción",why:"El orden decide qué regla gana.",d:["Nuevo requisito: PC1 puede entrar por HTTPS a Server1 (192.168.20.10), pero nada más."],q:"Escribe cómo insertas esa regla para que se evalúe antes de la línea 20 sin borrar nada.",a:`<pre>ip access-list extended FILTRO-DMZ
+ 5 permit tcp host 192.168.10.11 host 192.168.20.10 eq 443</pre>Con el número 5 se evalúa antes que la línea 10 y por tanto antes que el deny del 443. Server2 sigue bloqueado para HTTPS.`},
+{t:"3.2 Razonar el orden",why:"El error más típico es poner la excepción en el sitio equivocado.",d:["Compara con poner la regla con un número mayor."],q:"¿Qué pasaría si la hubieras insertado con el número 25?",a:"Se evaluaría después de la línea 20 (deny de 443). Esa línea ya habría cazado el paquete y la regla nunca se alcanzaría, así que HTTPS a Server1 seguiría bloqueado."},
+{t:"3.3 Borrar una línea",why:"Así quitas una regla sin tocar las demás.",d:["Entra de nuevo en la ACL."],q:"¿Cómo eliminas solo la línea 20, sin borrar nada más?",a:"<code>no 20</code> dentro de <code>ip access-list extended FILTRO-DMZ</code>. Después puedes volver a crearla con <code>20 deny tcp host 192.168.10.11 192.168.20.0 0.0.0.255 eq 443</code>."}
+]},
+
+{t:"Parte 4. Proteger el acceso remoto con una ACL estándar",intro:"Ahora solo PC1 (el administrador) podrá conectarse por Telnet al router.",steps:[
+{t:"4.1 Preparar Telnet",why:"Primero tiene que funcionar para poder restringirlo.",c:`enable secret class
+line vty 0 4
+ password cisco
+ login`,d:["En R1 escribe enable y configure terminal, y pega después los comandos.","Desde PC2, en el Command Prompt, escribe telnet 192.168.10.1."],q:"Antes de la ACL, ¿qué debería ocurrir si PC2 hace Telnet a R1?",a:"Conecta y pide la contraseña (cisco). Aún no hay ningún filtro sobre el acceso remoto."},
+{t:"4.2 Crear la ACL estándar",why:"Solo importa el origen, por eso basta una estándar.",c:`ip access-list standard SOLO-ADMIN
+ permit host 192.168.10.11
+exit
+line vty 0 4
+ access-class SOLO-ADMIN in`,d:["Sigue en el modo de configuración global (si saliste, escribe enable y configure terminal) y pega los comandos."],q:"¿Por qué se usa access-class y no access-group?",a:"access-group filtra el tráfico que atraviesa una interfaz. access-class filtra quién puede entrar por las líneas VTY del propio router."},
+{t:"4.3 Probar",why:"Hay que comprobar el caso permitido y el denegado.",d:["Haz Telnet a 192.168.10.1 desde PC1 y desde PC2.","Ejecuta show access-lists en R1."],q:"¿Qué resultado esperas para PC1 y PC2 y qué ves en show access-lists?",a:"PC1 conecta. PC2 no debería conseguir entrar (la conexión se rechaza o se agota el tiempo, según la versión). En show access-lists aparece SOLO-ADMIN con sus coincidencias. Telnet no cifra: en una red real usarías SSH."}
+]},
+
+{t:"Parte 5. Repaso",intro:"Preguntas para comprobar que has entendido el porqué, no solo los comandos.",steps:[
+{t:"5.1 ¿Y si la pongo en otra interfaz?",why:"La colocación influye en la eficiencia y en lo que se filtra.",d:["Piensa en FILTRO-DMZ aplicada con out en G0/1."],q:"¿Qué cambia si aplicas FILTRO-DMZ out en G0/1 en lugar de in en G0/0?",a:"Filtraría el tráfico hacia la DMZ, pero más tarde: el router ya habría procesado el paquete. Además afectaría a cualquier otro tráfico que saliera por G0/1. Por eso las extendidas se colocan cerca del origen."},
+{t:"5.2 Wildcards",why:"Es la parte donde más se falla en el examen.",d:["Resta la máscara de 255.255.255.255."],q:"¿Qué wildcard corresponde a la máscara 255.255.255.224 y qué hosts cubre 192.168.10.0 con esa wildcard?",a:"El wildcard es 0.0.0.31. Cubre de 192.168.10.0 a 192.168.10.31."},
+{t:"5.3 Estándar o extendida",why:"Elegir bien evita bloquear de más.",d:["Piensa en qué datos del paquete mira cada tipo."],q:"Para bloquear solo FTP de un PC a un servidor, ¿estándar o extendida y por qué?",a:"Extendida: puede filtrar por origen, destino, protocolo y puerto. La estándar solo mira la IP de origen."}
+]}
+];
+
+var CODES=[];function cb(t){CODES.push(t);return '<pre>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre><p><button class="btn" data-cp="'+(CODES.length-1)+'">Copiar comandos</button></p>'}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-cp]");if(!b)return;var t=CODES[b.dataset.cp];try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copiado"},function(){b.textContent="Selecciona y copia a mano"})}catch(x){b.textContent="Selecciona y copia a mano"}});
+var done={},total=0,root=document.getElementById("root");
+function sv(k,v){try{localStorage.setItem("p4:"+k,v)}catch(e){}}
+function ld(k){try{return localStorage.getItem("p4:"+k)||""}catch(e){return ""}}
+P.forEach(function(p,pi){
+ var h="<h2>"+p.t+"</h2><p>"+p.intro+"</p>"+(p.x||"");
+ p.steps.forEach(function(s,si){total++;var k=pi+"-"+si;
+  h+='<div class="step" id="s'+k+'"><h3>'+s.t+'</h3><p class="why">'+s.why+'</p><ol>'+s.d.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ol>'+(s.c?cb(s.c):'')+(s.g?'<p class="why"><b>Si eres invitado o usas la cuenta gratuita:</b> '+s.g+'</p>':'')+'<div class="q">'+s.q+'</div><textarea data-k="'+k+'" aria-label="Tu respuesta" placeholder="Escribe aquí tu respuesta"></textarea><details><summary>Comprobar mi respuesta (escribe antes la tuya)</summary><div>'+s.a+'</div></details><label class="chk"><input type="checkbox" data-c="'+k+'"> Paso completado</label></div>'});
+ var d=document.createElement("div");d.innerHTML=h;root.appendChild(d)});
+function upd(){var n=Object.keys(done).length;document.getElementById("sc").textContent=n+" / "+total+" pasos";document.getElementById("pb").style.width=(n/total*100)+"%"}
+[].forEach.call(document.querySelectorAll("textarea[data-k]"),function(t){t.value=ld("t"+t.dataset.k);t.oninput=function(){sv("t"+t.dataset.k,t.value)}});
+[].forEach.call(document.querySelectorAll("input[data-c]"),function(c){var k=c.dataset.c;
+ function ap(){document.getElementById("s"+k).classList.toggle("done",c.checked);if(c.checked)done[k]=1;else delete done[k];upd()}
+ c.checked=ld("c"+k)==="1";ap();c.onchange=function(){sv("c"+k,c.checked?"1":"0");ap()}});
+var tp=document.getElementById("tpl");var sv0=ld("tpl");if(sv0)tp.value=sv0;tp.oninput=function(){sv("tpl",tp.value)};
+upd();
+</script>
+</body>
+</html>
