@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Práctica 3: infostealers en ANY.RUN</title>
+<style>
+:root{--bg:#f4f1ec;--panel:#fffdf9;--ink:#1d2328;--mute:#5d666e;--line:#d9d3c8;--acc:#0d6b66;--ok:#1b6e3a;--code:#ebe6dc;--hi:#fff1c2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:800px;margin:0 auto;padding:22px 16px 70px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.3rem;margin:34px 0 6px}
+h3{font-size:1.05rem;margin:0 0 6px;font-family:system-ui,sans-serif}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+code{font-family:Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px}
+.note{background:var(--hi);padding:10px 14px;margin:14px 0;font-size:.95rem}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;display:flex;gap:12px;align-items:center;font:.9rem system-ui,sans-serif;border-bottom:1px solid var(--line)}
+.prog{flex:1;height:8px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.btn{display:inline-block;background:var(--acc);color:var(--bg);padding:8px 14px;text-decoration:none;font:600 .92rem system-ui,sans-serif;border:0;cursor:pointer}
+.btn:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #d99a00;outline-offset:2px}
+.step{background:var(--panel);border:1px solid var(--line);padding:16px;margin:14px 0}
+.step.done{border-left:5px solid var(--ok)}
+.why{color:var(--mute);font-size:.95rem}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+.q{border-left:3px solid var(--acc);padding-left:12px;margin:12px 0;font-weight:600}
+textarea{width:100%;min-height:64px;padding:8px;background:var(--code);color:var(--ink);border:1px solid var(--line);font:.92rem Consolas,Menlo,monospace}
+details{margin:8px 0}summary{cursor:pointer;color:var(--acc);font:600 .92rem system-ui,sans-serif}
+details div{padding:8px 0 0;font-size:.95rem}
+label.chk{display:block;margin-top:10px;font:.92rem system-ui,sans-serif;cursor:pointer}
+.tpl{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Práctica 3. Infostealers en ANY.RUN</h1>
+<p class="mute">Todo se hace en el sitio real, sobre informes públicos de infostealers. Tú abres, miras y respondes; aquí tienes qué mirar, por qué importa y la respuesta para comprobar.</p>
+
+<div class="note"><b>Antes de empezar.</b> Los infostealers roban contraseñas reales: nunca descargues ni ejecutes estas muestras. Solo lees informes ya hechos: no subas ni ejecutes nada, porque con la cuenta gratuita todo lo que subes queda público. Esa cuenta solo tiene Windows 7 de 32 bits, análisis de unos 60 segundos y no muestra el detalle de las reglas Suricata. Si entras como invitado, algunas funciones pueden pedirte registrarte (el lab de Cisco también lo avisa). Por eso cada parte tiene un botón con la versión en texto del informe, que debería abrirse sin cuenta, y algunos pasos traen un aviso para invitados. Si un botón o pestaña tiene otro nombre en tu pantalla, busca el equivalente: la interfaz cambia con el tiempo y pestañas como HTTP Requests, Connections, DNS o Threats pueden aparecer agrupadas o con otro nombre. Las respuestas se basan en el resumen público de cada informe; los detalles que no aparecen ahí (URLs, IPs) los anotas tú. Nunca visites las URLs del malware.</div>
+
+<div class="bar"><span id="sc">0 / 0 pasos</span><div class="prog"><i id="pb"></i></div></div>
+<div id="root"></div>
+
+<h2>Plantilla de informe de IOC</h2>
+<p class="mute">Rellénala en la Parte 4 y úsala como práctica de lo que haría un técnico real.</p>
+<textarea id="tpl" class="tpl" style="min-height:230px" aria-label="Plantilla de IOC">Muestra (nombre y enlace):
+Familia y tags:
+SHA-256 / MD5:
+Sistema del sandbox:
+Cadena de procesos y proceso anfitrión:
+Técnicas de evasión (anti-VM, exclusiones de Defender):
+Persistencia (tarea programada, clave Run):
+Qué datos roba:
+Protocolo, destino y puerto de exfiltración:
+IOC de red (IP, dominio):
+Técnicas MITRE ATT&amp;CK:
+Acción recomendada:</textarea>
+</main>
+
+<script>
+var BASE="https://app.any.run/tasks/";
+var P=[
+{t:"Parte 0. Vocabulario que usarás",intro:"Infostealer: malware que roba datos sensibles (contraseñas guardadas en navegadores, correos, pulsaciones de teclado) y los envía al atacante. Exfiltración: el envío de esos datos fuera de la red de la víctima. Agent Tesla: un spyware muy extendido que se vende como si fuera un programa legítimo. Proceso anfitrión: una herramienta legítima de Windows que el malware usa para ejecutarse y pasar desapercibido. YARA y Suricata: dos tipos de detección; la primera mira patrones en ficheros o memoria y la segunda en el tráfico de red.",steps:[]},
+
+{t:"Parte 1. Informe guiado: ASW.exe (Agent Tesla)",id:"19446a2a-d86c-4a61-85fd-2998e4e5c0f0",rp:"499df614b640e6e6531f32ceb3271d7d661f5256d49f57e9d360a4791d37943f/19446a2a-d86c-4a61-85fd-2998e4e5c0f0",intro:"Un ladrón de credenciales analizado en un sandbox. A diferencia de las prácticas 1 y 2, aquí no hay macro ni cifrado de ficheros: el objetivo es llevarse información sin hacer ruido.",steps:[
+{t:"1.1 Leer la cabecera",why:"Los tags resumen el comportamiento antes de entrar en detalles.",d:["Abre el informe y busca el veredicto, el sistema operativo, la fecha y los tags."],q:"Anota veredicto, sistema y tags. ¿Qué te cuenta cada tag?",a:"Veredicto Malicious activity, Windows 10 Professional de 64 bits, análisis de septiembre de 2024. Tags: stealer (roba datos), agenttesla (la familia), ftp y exfiltration (envía lo robado por FTP) y evasion (intenta esquivar el análisis o las defensas).",g:"Esta muestra se analizó en Windows 10 de 64 bits, algo que la cuenta gratuita no ofrece, pero puedes leer su informe sin problema."},
+{t:"1.2 El árbol de procesos",why:"Quién hace el trabajo no siempre es el programa que ejecutas.",d:["Mira el árbol de procesos y localiza el que lleva la etiqueta AGENTTESLA."],q:"¿Qué procesos aparecen y cuál lleva la etiqueta AGENTTESLA?",a:"Aparecen asw.exe, powershell.exe (con conhost.exe), regsvcs.exe con la etiqueta AGENTTESLA (y werfault.exe) y svchost.exe. El ladrón corre dentro de RegSvcs.exe, una herramienta legítima de .NET incluida en Windows; asw.exe es el programa que lanzaste tú. werfault.exe aparece probablemente porque ASW.exe provoca un fallo (indicador Executes application which crashes)."},
+{t:"1.3 Indicadores de evasión",why:"El malware comprueba si lo están observando.",d:["Busca los indicadores sospechosos del proceso ASW.exe."],q:"Explica con tus palabras Read disk information to detect sandboxing environments y The process checks if it is being run in the virtual environment.",a:"Son comprobaciones anti-análisis: el programa examina el disco y el entorno para detectar si está en una máquina virtual o un sandbox. Si lo detecta, muchos malwares se detienen o se comportan de forma inofensiva para no ser descubiertos."},
+{t:"1.4 PowerShell y Defender",why:"Quitarse el antivirus de en medio es un paso típico.",d:["Busca los indicadores sobre la exclusión en Windows Defender y sobre PowerShell.","Abre More info de powershell.exe y lee la línea de comandos."],q:"¿Para qué añadiría un malware una exclusión en Windows Defender?",a:"Para que el antivirus no escanee esa carpeta o fichero, y así el malware pueda guardarse y ejecutarse sin ser detectado. En este informe aparece como Adds path to the Windows Defender exclusion list (malicioso) y como Starts POWERSHELL.EXE for commands execution (sospechoso), ambos provocados por ASW.exe. La ruta excluida y el comando exacto los lees tú en More info.",g:"Si More info no se abre, la misma información sale en la sección Process information de la versión en texto."},
+{t:"1.5 Indicadores maliciosos",why:"Los indicadores maliciosos son el veredicto razonado de ANY.RUN.",d:["Lee la lista de indicadores maliciosos."],q:"Apunta cuatro indicadores maliciosos y di qué proceso los provoca.",a:"Seis provienen de RegSvcs.exe: Actions looks like stealing of personal data, Steals credentials from Web Browsers, Connects to the CnC server, AGENTTESLA has been detected (SURICATA y YARA) y Stealers network behavior. El séptimo, Adds path to the Windows Defender exclusion list, lo provoca ASW.exe. Fíjate en que el proceso con apariencia legítima es el que roba, y el lanzador es el que prepara el terreno."},
+{t:"1.6 Qué roba y a dónde lo manda",why:"Entender la exfiltración te dice qué credenciales hay que cambiar.",d:["Abre las pestañas de conexiones, peticiones HTTP y DNS.","Fíjate en el protocolo, el puerto y el destino que usa RegSvcs.exe."],q:"¿Qué protocolo usa para sacar los datos y qué pistas da el informe sobre el puerto?",a:"Usa FTP: RegSvcs.exe tiene los indicadores Connects to FTP y Connects to unusual port, y en Threats aparecen alertas como ET MALWARE AgentTesla Exfil via FTP e INFO FTP protocol command for uploading a file. Anota la IP o dominio y el puerto que veas. Además consulta ip-api.com para saber su IP pública (indicador Checks for external IP). FTP no cifra el tráfico, así que en el PCAP se pueden ver los comandos de acceso y los datos enviados."},
+{t:"1.7 YARA frente a Suricata",why:"Dos detecciones distintas que se confirman entre sí.",d:["Localiza los dos indicadores AGENTTESLA has been detected."],q:"¿Qué diferencia hay entre el de YARA y el de SURICATA?",a:"YARA busca patrones en ficheros o en la memoria de un proceso. Suricata examina el tráfico de red. Que ambos digan Agent Tesla refuerza el veredicto, porque lo detectan por caminos distintos. En la tabla Threats verás la parte de red, por ejemplo ET MALWARE AgentTesla Exfil via FTP."},
+{t:"1.8 Qué datos se pierden",why:"Pasar de lo técnico al impacto real.",d:["Relee los indicadores y la descripción de Agent Tesla en el Tracker o en la cabecera."],q:"¿Qué información crees que obtiene el atacante y qué haría falta cambiar tras una infección?",a:"Credenciales guardadas en navegadores y, según la descripción de la familia, pulsaciones de teclado. Tras una infección habría que cambiar todas las contraseñas de esa máquina, activar el doble factor y revisar accesos sospechosos.",g:"El Tracker puede requerir cuenta. Si no abre, usa la descripción que aparece en la cabecera del informe."},
+{t:"1.9 MITRE ATT&amp;CK e IOC",why:"Así lo comparten los equipos de seguridad.",d:["Abre la pestaña MITRE ATT&amp;CK y el botón IOC."],q:"Apunta dos técnicas y un IOC de red.",a:"Es esperable ver T1555.003 (credenciales de navegadores) y alguna técnica de exfiltración como T1048. Comprueba que aparecen. El IOC de red lo lees tú: IP, dominio o puerto.",g:"IOC y MITRE pueden pedir registro. Si te lo piden, crea la cuenta gratuita o salta el paso."}
+]},
+
+{t:"Parte 2. Otra muestra, otro señuelo: rNEWPO2054379.exe",id:"aeae4ddb-d58a-4483-beb0-a21b19da968a",rp:"0d30580a153ea3c6f4f23970f0ed810824fbd67a98f02b076db6c01db6af6c62/aeae4ddb-d58a-4483-beb0-a21b19da968a",intro:"Misma familia, distinta técnica. Compararás con la Parte 1 y verás por qué no se puede detectar solo por el nombre del fichero.",steps:[
+{t:"2.1 El nombre como señuelo",why:"El nombre del fichero es parte del engaño.",d:["Mira el nombre de la muestra."],q:"¿Qué tipo de documento imita el nombre y a quién crees que va dirigido?",a:"NEWPO suele significar New Purchase Order, un pedido de compra. Es un señuelo habitual dirigido a empresas, que reciben pedidos y facturas con frecuencia. Es una inferencia a partir del nombre, no un dato del informe."},
+{t:"2.2 Dos procesos con el mismo nombre",why:"Que un programa se relance es una pista.",d:["Mira el árbol de procesos y el indicador Application launched itself."],q:"¿Qué ocurre con el proceso principal y cuál de las instancias lleva la etiqueta AGENTTESLA?",a:"El programa se lanza a sí mismo (indicador Application launched itself). La primera instancia, PID 6316, usa el Programador de tareas y deja contenido ejecutable en disco; la segunda, PID 7044, marcada como AGENTTESLA, es la que roba y se conecta por FTP. En el árbol aparece también schtasks.exe y svchost.exe."},
+{t:"2.3 schtasks.exe",why:"Las tareas programadas son una forma sencilla de sobrevivir a un reinicio.",d:["Abre More info de schtasks.exe y lee su línea de comandos."],q:"¿Qué hace schtasks.exe aquí y por qué importa?",a:"schtasks gestiona las tareas programadas de Windows. El informe marca la primera instancia con el indicador malicioso Uses Task Scheduler to run other applications: se usa una tarea para lanzar el malware, y eso sirve para ejecutarlo de nuevo más tarde o tras reiniciar. Comprueba en la línea de comandos el nombre de la tarea y la ruta del ejecutable."},
+{t:"2.4 Protector .NET",why:"Una pista sobre cómo intentó esconderse.",d:["Busca el indicador .NET Reactor protector has been detected y el de Checks for external IP."],q:"¿Qué es un protector y qué busca el malware al consultar su IP pública?",a:"Un protector u ofuscador transforma el código .NET para dificultar su análisis y reducir las detecciones. El informe lo etiqueta como netreactor. La consulta de la IP pública (a ip-api.com, según Threats) suele servir para informar al atacante de desde dónde se conecta la víctima."}
+]},
+
+{t:"Parte 3. Mismo ladrón, tres anfitriones distintos",intro:"Los atacantes cambian el proceso anfitrión para que no sea fácil reconocerlos. Compararás tres informes con una misma lección.",steps:[
+{t:"3.1 InstallUtil.exe",id:"30e690f9-23f4-4d8a-aa25-c8d89a4e97e1",rp:"26b066a997eca3b7b08d08519474f5306e70139ec15852843d0f11da4d39658f/30e690f9-23f4-4d8a-aa25-c8d89a4e97e1",why:"Otro anfitrión legítimo de .NET.",d:["Abre este informe con los botones que hay justo debajo de esta lista de pasos.","Mira el árbol de procesos y los indicadores."],q:"¿Qué proceso hace el robo y qué indicadores lo delatan?",a:"El proceso con la etiqueta AGENTTESLA es InstallUtil.exe. Sus indicadores incluyen Steals credentials from Web Browsers, Actions looks like stealing of personal data y AGENTTESLA has been detected (SURICATA). El nombre del fichero lanzado parece asignado por un servicio de muestras (SecuriteInfo), no por el atacante, así que lo que importa es el anfitrión. Curiosidad: en Threats el lanzador contacta con el servicio de imágenes ImgBB; podría ser que un servicio legítimo aloje parte de la carga, pero es una hipótesis, no un dato del informe."},
+{t:"3.2 MSBuild.exe",id:"b683cd68-66bd-4fca-9f7c-48c45cf1fa0f",rp:"d9261c800844b452c18fe70aa38e5e970d4aba1c187c4ff2b820d92d0674d6a1/b683cd68-66bd-4fca-9f7c-48c45cf1fa0f",why:"Un tercer anfitrión y una pista de red.",d:["Abre este informe con los botones que hay justo debajo de esta lista de pasos.","Busca qué proceso roba credenciales y qué hace en la red."],q:"¿Qué proceso roba credenciales y qué dos indicadores de red tiene?",a:"MSBuild.exe, que aparece con Steals credentials from Web Browsers. En la red figura Connects to FTP y Connects to unusual port, igual que en la Parte 1, y en Threats aparece ET MALWARE AgentTesla Exfil via FTP. El lanzador lleva además el indicador HTTPDEBUGGER has been detected."},
+{t:"3.3 La lección común",why:"Dejar de fijarse solo en nombres.",d:["Piensa en RegSvcs.exe, InstallUtil.exe y MSBuild.exe."],q:"¿Qué tienen en común y qué te enseña sobre cómo investigar?",a:"Son herramientas legítimas de .NET que vienen con Windows y que el malware aprovecha para ejecutarse sin llamar la atención. Un nombre conocido no demuestra que sea inofensivo: hay que mirar qué hace el proceso (conexiones, ficheros, indicadores) y quién lo lanzó."}
+]},
+
+{t:"Parte 4. Contraste y reto libre",intro:"Una muestra para comparar y después una búsqueda por tu cuenta.",steps:[
+{t:"4.1 Mismo patrón que la Parte 2: susp.exe",id:"61d427ee-637e-4716-8e74-74fece5acb88",rp:"d72465b4d315f50e5b4ef4a7f00236e29c25a7a6f0dd9524aaf011eac230bc2e/61d427ee-637e-4716-8e74-74fece5acb88",why:"Comparar muestras de la misma familia te enseña qué técnicas cambian y cuáles se repiten.",d:["Abre este informe con los botones que hay justo debajo de esta lista de pasos.","Compara sus indicadores con los de la Parte 1."],q:"Compara con la Parte 1: ¿qué indicadores se repiten y qué técnica nueva aparece?",a:"Se repiten los del robo y la exfiltración: Steals credentials from Web Browsers, Connects to the CnC server, Stealers network behavior, AGENTTESLA (SURICATA y YARA), Connects to FTP y Connects to unusual port. No aparecen los de evasión de la Parte 1 (anti-VM y exclusión en Defender) y sí Uses Task Scheduler to run other applications y Application launched itself, igual que en la Parte 2. Misma familia, distintas técnicas: por eso no basta con buscar un solo indicador."},
+{t:"4.2 Buscar tú una muestra",why:"Es el trabajo real de un analista.",d:["En Public Tasks busca el tag agenttesla o stealer.","Abre un informe y localiza el proceso anfitrión, el protocolo de exfiltración y la persistencia.","Rellena la plantilla de abajo."],q:"¿Qué anfitrión y qué protocolo de salida has encontrado?",a:"Depende de lo que elijas. Comprueba si el anfitrión es RegSvcs.exe, InstallUtil.exe u otro, y si exfiltra por FTP, SMTP o HTTP.",g:"El buscador de Public Tasks puede requerir cuenta gratuita. No subas ningún fichero."},
+{t:"4.3 Reflexión",why:"Qué haría un técnico de verdad.",d:["Imagina que un compañero abre un fichero llamado NEWPO en su ordenador del trabajo."],q:"¿Qué harías en los primeros minutos?",a:"Aislar el equipo de la red, avisar al analista, no seguir usando el equipo para cuentas sensibles, cambiar desde otro dispositivo las contraseñas que estuvieran guardadas en el navegador, activar el doble factor y revisar si hay conexiones salientes por FTP u otros puertos poco habituales."}
+]}
+];
+
+var done={},total=0,root=document.getElementById("root");
+function sv(k,v){try{localStorage.setItem("p3:"+k,v)}catch(e){}}
+function ld(k){try{return localStorage.getItem("p3:"+k)||""}catch(e){return ""}}
+P.forEach(function(p,pi){
+ var h="<h2>"+p.t+"</h2><p>"+p.intro+"</p>";
+ if(p.id)h+='<p><a class="btn" href="'+BASE+p.id+'" target="_blank" rel="noopener">Abrir informe en ANY.RUN</a> <a href="https://any.run/report/'+p.rp+'" target="_blank" rel="noopener" style="margin-left:10px">Versión en texto (sin cuenta)</a></p>';
+ p.steps.forEach(function(s,si){total++;var k=pi+"-"+si;
+  h+='<div class="step" id="s'+k+'"><h3>'+s.t+'</h3><p class="why">'+s.why+'</p><ol>'+s.d.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ol>'+(s.id?'<p><a class="btn" href="'+BASE+s.id+'" target="_blank" rel="noopener">Abrir informe en ANY.RUN</a> <a href="https://any.run/report/'+s.rp+'" target="_blank" rel="noopener" style="margin-left:10px">Versión en texto (sin cuenta)</a></p>':'')+(s.g?'<p class="why"><b>Si eres invitado o usas la cuenta gratuita:</b> '+s.g+'</p>':'')+'<div class="q">'+s.q+'</div><textarea data-k="'+k+'" aria-label="Tu respuesta" placeholder="Escribe aquí tu respuesta"></textarea><details><summary>Comprobar mi respuesta (escribe antes la tuya)</summary><div>'+s.a+'</div></details><label class="chk"><input type="checkbox" data-c="'+k+'"> Paso completado</label></div>'});
+ var d=document.createElement("div");d.innerHTML=h;root.appendChild(d)});
+function upd(){var n=Object.keys(done).length;document.getElementById("sc").textContent=n+" / "+total+" pasos";document.getElementById("pb").style.width=(n/total*100)+"%"}
+[].forEach.call(document.querySelectorAll("textarea[data-k]"),function(t){t.value=ld("t"+t.dataset.k);t.oninput=function(){sv("t"+t.dataset.k,t.value)}});
+[].forEach.call(document.querySelectorAll("input[data-c]"),function(c){var k=c.dataset.c;
+ function ap(){document.getElementById("s"+k).classList.toggle("done",c.checked);if(c.checked)done[k]=1;else delete done[k];upd()}
+ c.checked=ld("c"+k)==="1";ap();c.onchange=function(){sv("c"+k,c.checked?"1":"0");ap()}});
+var tp=document.getElementById("tpl");var sv0=ld("tpl");if(sv0)tp.value=sv0;tp.oninput=function(){sv("tpl",tp.value)};
+upd();
+</script>
+</body>
+</html>
