@@ -13,6 +13,7 @@ Prácticas guiadas paso a paso, publicadas con GitHub Pages y ordenadas por cate
 ## Linux para seguridad
 - [Práctica 5. Terminal de Linux: navegación, grep y tuberías](linux-terminal/)
 - [Práctica 6. Linux: usuarios, grupos y permisos](linux-permisos/)
+- [Práctica 7. Linux: procesos y red con ps, top, ss y netstat](linux-procesos-red/)
 
 ## Cómo añadir una práctica nueva
 1. Crea una carpeta con nombre en minúsculas, sin espacios ni tildes.
