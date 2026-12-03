@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Práctica guiada de hashes e integridad: sha256sum, md5sum, HMAC, sal y contraseñas en Linux.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Práctica 11: hashes e integridad de ficheros</title>
+<style>
+:root{--bg:#f4f1ec;--panel:#fffdf9;--ink:#1d2328;--mute:#5d666e;--line:#d9d3c8;--acc:#0d6b66;--ok:#1b6e3a;--code:#ebe6dc;--hi:#fff1c2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:800px;margin:0 auto;padding:22px 16px 70px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.3rem;margin:34px 0 6px}
+h3{font-size:1.05rem;margin:0 0 6px;font-family:system-ui,sans-serif}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+code{font-family:Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px}
+.note{background:var(--hi);padding:10px 14px;margin:14px 0;font-size:.95rem}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;display:flex;gap:12px;align-items:center;font:.9rem system-ui,sans-serif;border-bottom:1px solid var(--line)}
+.prog{flex:1;height:8px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.btn{display:inline-block;background:var(--acc);color:var(--bg);padding:8px 14px;text-decoration:none;font:600 .92rem system-ui,sans-serif;border:0;cursor:pointer}
+.btn:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #d99a00;outline-offset:2px}
+.step{background:var(--panel);border:1px solid var(--line);padding:16px;margin:14px 0}
+.step.done{border-left:5px solid var(--ok)}
+.why{color:var(--mute);font-size:.95rem}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+.q{border-left:3px solid var(--acc);padding-left:12px;margin:12px 0;font-weight:600}
+textarea{width:100%;min-height:64px;padding:8px;background:var(--code);color:var(--ink);border:1px solid var(--line);font:.92rem Consolas,Menlo,monospace}
+details{margin:8px 0}summary{cursor:pointer;color:var(--acc);font:600 .92rem system-ui,sans-serif}
+details div{padding:8px 0 0;font-size:.95rem}
+label.chk{display:block;margin-top:10px;font:.92rem system-ui,sans-serif;cursor:pointer}
+.tpl{white-space:pre-wrap}
+pre{background:var(--code);padding:12px;overflow-x:auto;font:.84rem/1.5 Consolas,Menlo,monospace;margin:10px 0;border:1px solid var(--line)}
+.cs{width:100%;border-collapse:collapse;font:.88rem system-ui,sans-serif;margin:10px 0}.cs td,.cs th{border:1px solid var(--line);padding:6px 8px;text-align:left}.cs td:first-child{font-family:Consolas,Menlo,monospace}
+.tw{overflow-x:auto}
+code{word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+<h1>Práctica 11. Hashes e integridad de ficheros</h1>
+<p class="mute">Aprendes qué es un hash, calculas y verificas huellas con sha256sum y md5sum, detectas un fichero manipulado, ves por qué las contraseñas llevan sal y distingues integridad de autenticidad. Todo en tu propia VM y sin instalar nada.</p>
+
+<div class="note"><b>Antes de empezar.</b> Necesitas una VM Ubuntu o Debian recién instalada y restaurada desde «base-limpia» (en la VM de Cisco, «base-limpia» es la VM tal como te la entregan). Trabajas en una carpeta temporal tuya (<code>/tmp/p11-practica</code>) y solo lees ficheros del sistema; nunca ejecutes los ficheros modificados. Los valores de hash de los ejemplos se han calculado con los comandos reales, y, orientativo (no confirmado con salidas reales de la VM de Cisco), el paso 2.5 suele no imprimir nada y el 4.1 puede mostrar el prefijo <code>$6$</code>; en otros sistemas pueden variar. Escribe los comandos a mano.</div>
+
+<div class="bar"><span id="sc">0 / 0 pasos</span><div class="prog"><i id="pb"></i></div></div>
+<div id="root"></div>
+
+<h2>Si algo no funciona</h2>
+<div class="tw"><table class="cs"><tr><th>Síntoma</th><th>Causa probable y solución</th></tr>
+<tr><td>Tu hash no coincide con el de la solución</td><td>Casi siempre es el salto de línea: <code>echo</code> lo añade y <code>printf</code> no. Usa los comandos tal como están escritos.</td></tr>
+<tr><td>No such file or directory</td><td>Estás en otra carpeta. Vuelve con <code>cd /tmp/p11-practica</code> y comprueba con <code>ls</code>.</td></tr>
+<tr><td>sha256sum -c dice «no properly formatted lines»</td><td>El manifiesto está mal creado: debe tener hash, dos espacios y nombre. Vuelve a generarlo con <code>sha256sum fichero &gt; manifiesto</code>.</td></tr>
+<tr><td>openssl: command not found</td><td><code>sudo apt update &amp;&amp; sudo apt install -y openssl</code> (y quítalo en la limpieza si lo instalaste tú).</td></tr>
+<tr><td>Permission denied en /etc/shadow</td><td>Solo root lo lee: usa <code>sudo</code>.</td></tr>
+<tr><td>El paso 2.5 muestra FAILED open or read</td><td>Faltan ficheros del paquete (por ejemplo páginas de manual eliminadas). Es una instalación recortada, no manipulación por sí sola; anótalo.</td></tr>
+<tr><td>Uso VMware Workstation en vez de VirtualBox</td><td>Orientativo (los menús cambian entre versiones). Instantánea: VM &gt; Snapshot &gt; Take Snapshot. Clon enlazado: VM &gt; Manage &gt; Clone &gt; Create a linked clone (parte de una instantánea). Red: el modo NAT es la VMnet8 por defecto y el modo Host-only es la VMnet1. Los comandos que escribes dentro de la VM son los mismos.</td></tr></table></div>
+
+<h2>Chuleta de comandos</h2>
+<div class="tw"><table class="cs"><tr><th>Comando</th><th>Para qué sirve</th></tr>
+<tr><td>sha256sum fichero</td><td>Calcula el SHA-256 de un fichero</td></tr>
+<tr><td>sha256sum a b &gt; SUMAS</td><td>Guarda un manifiesto con varios ficheros</td></tr>
+<tr><td>sha256sum -c SUMAS</td><td>Verifica los ficheros contra el manifiesto</td></tr>
+<tr><td>sha256sum -c --quiet SUMAS</td><td>Muestra solo los fallos</td></tr>
+<tr><td>printf texto | sha256sum</td><td>Hash de un texto sin salto de línea (echo lo añade)</td></tr>
+<tr><td>md5sum, sha1sum, sha512sum</td><td>Otros algoritmos (32, 40 y 128 caracteres hexadecimales)</td></tr>
+<tr><td>openssl dgst -sha256 -hmac clave f</td><td>HMAC: hash con clave secreta</td></tr>
+<tr><td>openssl passwd -6 -salt sal clave</td><td>Hash de contraseña con sal (SHA-512 crypt)</td></tr>
+<tr><td>echo $?</td><td>Código de salida del último comando (0 = correcto)</td></tr>
+</table></div>
+
+<h2>Plantilla: informe de verificación de integridad</h2>
+<p class="mute">Rellénala con un fichero real que quieras proteger. Se guarda en tu navegador.</p>
+<textarea id="tpl" class="tpl" style="min-height:230px" aria-label="Plantilla de verificación de integridad">Fichero o conjunto de ficheros:
+Algoritmo usado y por qué:
+Hash de referencia y dónde se guarda:
+Comando de verificación:
+Resultado (OK o FAILED):
+Si falla: qué ficheros cambiaron y qué haré:
+Cómo garantizo que el hash de referencia no lo cambia un atacante:</textarea>
+</main>
+
+<script>
+var P=[
+{t:`Parte 0. Preparar el laboratorio`,intro:`<p><b>Máquina limpia.</b> Esta práctica es independiente: no necesita ninguna otra. Restaura la instantánea «base-limpia» (si usas la VM de Cisco «Cybersecurity LabVM Workstation», «base-limpia» es esa VM tal como te la entregan: crea la instantánea antes de tocar nada) y haz una instantánea intermedia llamada «antes-de-esta-practica». Todo lo que haces es de lectura o dentro de una carpeta temporal tuya; no se instala nada.</p><p><b>Un hash</b> es una huella de longitud fija que se calcula a partir de unos datos: los mismos datos dan siempre la misma huella y datos distintos dan huellas distintas. No es cifrado: no se puede recuperar el original a partir de la huella. Se usa para comprobar la <b>integridad</b>, es decir, que algo no ha cambiado. Las herramientas son <code>sha256sum</code> y <code>md5sum</code> (vienen en cualquier Ubuntu o Debian) y <code>openssl</code> (normalmente presente). El símbolo <code>|</code> (tubería) pasa la salida de un comando como entrada del siguiente.</p>`,steps:[
+{t:`0.1 Entorno y carpeta de trabajo`,why:`Trabajar en una carpeta temporal propia evita tocar nada del sistema.`,d:[`Ejecuta <code>mkdir -p /tmp/p11-practica &amp;&amp; cd /tmp/p11-practica</code>.`,`Ejecuta <code>sha256sum --version | head -1</code> y <code>openssl version</code>.`],q:`¿Qué versiones tienes y qué haces si <code>openssl</code> no existe?`,a:`sha256sum forma parte de coreutils y siempre está. OpenSSL suele venir instalado (en la VM de Cisco con Ubuntu 22.04 debería ser la serie 3.0). Si dice «command not found», instálalo solo para esta práctica con <code>sudo apt update &amp;&amp; sudo apt install -y openssl</code> y quítalo en la limpieza final si lo instalaste tú.`}
+]},
+{t:`Parte 1. Qué es un hash y qué propiedades tiene`,intro:`<p>Calcularás hashes de textos muy pequeños para ver sus propiedades con tus propios ojos.</p>`,steps:[
+{t:`1.1 Tu primer hash`,why:`Ver el resultado con tus ojos es la mejor forma de entender qué es una huella.`,d:[`Ejecuta <code>printf abc | sha256sum</code> y <code>printf abc | md5sum</code>. (<code>printf</code> envía exactamente los tres caracteres, sin salto de línea.)`],q:`¿Qué salida obtienes y cuántos caracteres hexadecimales tiene cada una?`,a:`SHA-256: <code>ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</code> (64 caracteres). MD5: <code>900150983cd24fb0d6963f7d28e17f72</code> (32 caracteres). Son los valores de prueba estándar de «abc». Si los tuyos son distintos, casi seguro usaste <code>echo</code>, que añade un salto de línea.`},
+{t:`1.2 Tamaño fijo`,why:`La huella mide lo mismo da igual lo grande que sea el dato.`,d:[`Ejecuta <code>printf '' | sha256sum</code> (entrada vacía) y <code>sha256sum /bin/ls</code> (un programa entero).`],q:`¿Cuánto mide el resultado en cada caso?`,a:`Siempre 64 caracteres hexadecimales. La entrada vacía da <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code>. Un hash resume cualquier cantidad de datos en una huella del mismo tamaño.`},
+{t:`1.3 La trampa del salto de línea`,why:`En integridad cuenta cada byte, también los invisibles.`,d:[`Ejecuta <code>printf hola | sha256sum</code> y <code>echo hola | sha256sum</code>.`],q:`¿Por qué los resultados son distintos si «parece» el mismo texto?`,a:`<code>echo</code> añade un salto de línea al final, así que son cinco bytes frente a cuatro. Resultados: <code>b221d9db…db79</code> (printf) y <code>133ee989…2d44</code> (echo). Al comparar hashes de ficheros, un solo byte distinto, incluso invisible, cambia toda la huella.`},
+{t:`1.4 Efecto avalancha`,why:`Pequeños cambios producen huellas totalmente distintas: así se detecta cualquier alteración.`,d:[`Ejecuta <code>printf abc | sha256sum</code> y <code>printf abd | sha256sum</code>.`],q:`¿Se parecen las dos salidas?`,a:`No. La de «abd» empieza por <code>a52d159f…</code> y no tiene nada en común con la de «abc». Cambiar una letra cambia el resultado entero (efecto avalancha). Por eso un hash no sirve para medir «cuánto se parecen» dos ficheros: sirve para saber si son idénticos o no.`}
+]},
+{t:`Parte 2. Integridad de ficheros`,intro:`<p>Los hashes se usan sobre todo para comprobar que un fichero no ha cambiado. Aquí lo haces con un manifiesto, que es un fichero de texto con una línea por fichero: hash y nombre.</p>`,steps:[
+{t:`2.1 Crear un fichero y guardar su hash`,why:`El hash guardado es tu referencia: lo que «debería» ser el fichero.`,d:[`Ejecuta <code>printf 'Informe v1\\n' &gt; informe.txt</code>.`,`Ejecuta <code>sha256sum informe.txt | tee SHA256SUMS</code> (<code>tee</code> muestra la salida y la guarda a la vez).`],q:`¿Qué hay dentro de SHA256SUMS?`,a:`Una línea con el hash, dos espacios y el nombre: <code>0375b18c04f7eb0945556d229c4d5ec9c0990f88309242ef924caec3dea3e3c3  informe.txt</code>. Si escribiste el texto exactamente igual (con su salto de línea), tu hash coincide con este.`},
+{t:`2.2 Verificar`,why:`Comprobar es repetir el cálculo y comparar con la referencia.`,d:[`Ejecuta <code>sha256sum -c SHA256SUMS</code> (<code>-c</code> comprueba los ficheros del manifiesto).`],q:`¿Qué imprime?`,a:`<code>informe.txt: OK</code>. El fichero actual produce el mismo hash que el guardado: no ha cambiado.`},
+{t:`2.3 Alterar el fichero y detectarlo`,why:`Es el caso real: alguien modifica algo y quieres enterarte.`,d:[`Ejecuta <code>sed -i 's/v1/v2/' informe.txt</code> (<code>sed -i</code> sustituye texto dentro del fichero).`,`Ejecuta <code>sha256sum -c SHA256SUMS</code> y después <code>echo $?</code> (muestra el código de salida del último comando).`],q:`¿Qué mensajes ves y qué código de salida?`,a:`<code>informe.txt: FAILED</code> y <code>sha256sum: WARNING: 1 computed checksum did NOT match</code>. El código de salida es 1 (0 significa todo correcto), útil para automatizar la comprobación en scripts.`},
+{t:`2.4 Un programa manipulado`,why:`Los atacantes sustituyen programas del sistema por versiones modificadas; el hash lo delata.`,d:[`Ejecuta <code>cp /bin/ls ls-copia</code> y <code>sha256sum /bin/ls ls-copia</code>.`,`Ejecuta <code>echo x &gt;&gt; ls-copia</code> y <code>sha256sum ls-copia</code>. No ejecutes la copia modificada.`],q:`¿Qué ocurre con el hash y qué ataque ilustra?`,a:`Al principio los dos hashes son iguales (misma huella, mismo contenido). Tras añadir un solo byte, el hash cambia por completo. Ilustra la sustitución de un binario del sistema (por ejemplo <code>ls</code> o <code>ps</code> troyanizados): comparar con un hash de referencia fiable lo detecta.`},
+{t:`2.5 Verificar los ficheros de un paquete instalado`,why:`Los paquetes traen la huella de cada uno de sus ficheros: puedes auditar el sistema sin descargar nada.`,d:[`Ejecuta <code>cd / &amp;&amp; md5sum -c --quiet /var/lib/dpkg/info/coreutils.md5sums; cd /tmp/p11-practica</code>. (<code>--quiet</code> solo muestra los problemas.) Orientativo (sin confirmar en la VM de Cisco): en un Ubuntu sin modificar suele no imprimir nada. Si algo sale distinto en tu sistema, anótalo.`],q:`¿Qué significa que no salga nada, y qué diferencia hay entre «FAILED» y «FAILED open or read»?`,a:`Nada significa que todos los ficheros del paquete coinciden con su huella. <code>FAILED</code> indica que el contenido no coincide (modificado o corrupto): hay que investigarlo. <code>FAILED open or read</code> indica que el fichero no existe o no se puede leer (por ejemplo, páginas de manual eliminadas en instalaciones mínimas), y por sí solo no prueba manipulación. Estas huellas son MD5: sirven para detectar daños, no para frenar a un atacante.`},
+{t:`2.6 ¿Cuál de varios ficheros cambió?`,why:`Un manifiesto con muchos ficheros indica exactamente cuál se alteró.`,d:[`Ejecuta <code>printf a &gt; a.txt; printf b &gt; b.txt; printf c &gt; c.txt</code> y <code>sha256sum a.txt b.txt c.txt &gt; SUMAS3</code>.`,`Ejecuta <code>printf X &gt;&gt; b.txt</code> y después <code>sha256sum -c SUMAS3</code> y <code>sha256sum -c --quiet SUMAS3</code>.`],q:`¿Qué muestra cada variante?`,a:`La primera lista <code>a.txt: OK</code>, <code>b.txt: FAILED</code> y <code>c.txt: OK</code> más el aviso final. Con <code>--quiet</code> solo ves <code>b.txt: FAILED</code> y el aviso: es lo cómodo cuando hay cientos de ficheros.`}
+]},
+{t:`Parte 3. Algoritmos y sus límites`,intro:`<p>No todos los algoritmos de hash valen para todo. Aquí comparas tamaños y ves por qué un hash se puede «adivinar» sin poder invertirlo.</p>`,steps:[
+{t:`3.1 Cuatro algoritmos`,why:`Reconocer el algoritmo por la longitud es una habilidad de analista.`,d:[`Ejecuta <code>for c in md5sum sha1sum sha256sum sha512sum; do printf abc | $c; done</code>.`],q:`¿Cuántos caracteres y cuántos bits tiene cada uno?`,a:`MD5: 32 caracteres, 128 bits. SHA-1: 40, 160 bits. SHA-256: 64, 256 bits. SHA-512: 128, 512 bits (cada carácter hexadecimal son 4 bits). Si ves un hash de 64 caracteres hexadecimales, probablemente sea SHA-256.`},
+{t:`3.2 MD5 y SHA-1 hoy`,why:`Saber qué algoritmo usar y cuál evitar es contenido básico de la certificación.`,d:[`Piensa antes de ejecutar nada: no hay comando en este paso.`],q:`¿Para qué se puede usar todavía MD5 y para qué no?`,a:`MD5 y SHA-1 tienen colisiones prácticas conocidas: se pueden fabricar dos ficheros distintos con el mismo hash. Por eso no deben usarse para firmas, certificados ni para frenar a un atacante. MD5 sigue valiendo para detectar corrupción accidental (como las huellas de dpkg) y como identificador de muestras junto a otros hashes. Para integridad nueva, usa SHA-256 o superior.`},
+{t:`3.3 Un hash no se descifra, pero se adivina`,why:`Entender el ataque de diccionario explica por qué existen la sal y las funciones lentas.`,d:[`Esta es la huella de una contraseña de prueba: <code>65e84be33532fb784c48129675f9eff3a682b27168c0ea744b2cf58ee02337c5</code>.`,`Ejecuta <code>for p in admin 123456 qwerty primavera letmein; do printf '%s ' "$p"; printf '%s' "$p" | sha256sum; done</code>.`],q:`¿Qué contraseña produce esa huella y cómo la has encontrado?`,a:`<code>qwerty</code>. No has invertido la función: has calculado el hash de varios candidatos y comparado (ataque de diccionario). Contraseñas comunes se encuentran en segundos, y por eso se almacenan con sal y con funciones lentas.`}
+]},
+{t:`Parte 4. Hashes de contraseñas en Linux`,intro:`<p>Linux guarda las contraseñas como hashes en <code>/etc/shadow</code>, que solo puede leer root. Usa solo tu propia VM.</p>`,steps:[
+{t:`4.1 El formato de tu hash`,why:`El prefijo te dice qué algoritmo protege las cuentas del sistema.`,d:[`Ejecuta <code>sudo grep "^$USER:" /etc/shadow | cut -d: -f2 | cut -c1-4</code>. (<code>cut -d: -f2</code> toma el segundo campo, el hash, y <code>cut -c1-4</code> deja solo los 4 primeros caracteres.) No copies el hash completo en ningún sitio.`],q:`¿Qué prefijo ves y qué algoritmo indica?`,a:`Lo que veas tú manda: en la VM de Cisco es probable <code>$6$</code> (SHA-512 crypt), pero no está confirmado. En otros sistemas depende (orientativo): <code>$y$</code> yescrypt (habitual en instalaciones nuevas de Ubuntu 22.04), <code>$6$</code> SHA-512 crypt, <code>$5$</code> SHA-256 crypt, <code>$2b$</code> bcrypt y <code>$1$</code> MD5 (obsoleto). Si el campo es <code>!</code> o <code>*</code>, la cuenta no puede iniciar sesión con contraseña.`},
+{t:`4.2 La sal`,why:`La sal es lo que impide reutilizar cálculos y delata contraseñas repetidas.`,d:[`Ejecuta <code>openssl passwd -6 -salt sal1 hola</code> dos veces y luego <code>openssl passwd -6 -salt sal2 hola</code>. (<code>-6</code> es SHA-512 crypt; la sal la eliges tú solo para verlo.)`],q:`¿Qué se repite y qué cambia?`,a:`Con la misma sal y la misma clave, el resultado es idéntico (empieza por <code>$6$sal1$</code>). Con otra sal, el resultado cambia por completo. Un sistema real genera una sal aleatoria por usuario: dos personas con la misma contraseña tienen hashes distintos y no sirven tablas precalculadas.`},
+{t:`4.3 Hash rápido o hash lento`,why:`Es el error clásico: valer para integridad no significa valer para contraseñas.`,d:[`Repasa lo que viste en 3.3 y 4.2; no hay comando.`],q:`¿Por qué SHA-256 sin sal es mala idea para guardar contraseñas, aunque sea seguro para comprobar integridad?`,a:`Es muy rápido: un atacante prueba miles de millones de candidatos por segundo. Sin sal, una misma tabla sirve para todos los usuarios y se ve quién repite contraseña. Para contraseñas se usan funciones deliberadamente lentas y con sal (yescrypt, bcrypt, SHA-512 crypt con muchas rondas), que encarecen cada intento.`}
+]},
+{t:`Parte 5. Integridad frente a autenticidad`,intro:`<p>Un hash dice si algo cambió, pero no quién lo generó. Esta parte muestra la diferencia.</p>`,steps:[
+{t:`5.1 HMAC: un hash con clave`,why:`Solo quien conoce la clave puede generar o comprobar la huella.`,d:[`Ejecuta <code>printf 'Informe v1\\n' &gt; h.txt</code>.`,`Ejecuta <code>openssl dgst -sha256 h.txt</code>, <code>openssl dgst -sha256 -hmac clave1 h.txt</code> y <code>openssl dgst -sha256 -hmac clave2 h.txt</code>.`],q:`¿Qué cambia entre las tres salidas?`,a:`La primera es el SHA-256 normal (<code>0375b18c…e3c3</code>, igual que <code>sha256sum</code> de ese contenido). Con clave1 sale <code>e3f3f0b6…5896</code> y con clave2 <code>6faf5d7f…b76b</code>: otra clave, otra huella. La etiqueta (<code>HMAC-SHA256</code> o <code>HMAC-SHA2-256</code>) varía según la versión de OpenSSL.`},
+{t:`5.2 Un hash solo no basta`,why:`Integridad (no cambió) no es lo mismo que autenticidad (viene de quien dice).`,d:[`Piensa antes de ejecutar nada: no hay comando en este paso.`],q:`Si un atacante puede cambiar un fichero, ¿puede cambiar también su hash publicado? ¿Cómo se evita?`,a:`Sí, si fichero y hash están en el mismo sitio sin protección. Defensas: publicar el hash por un canal distinto y fiable (la web oficial por HTTPS), usar HMAC con una clave secreta o usar una firma digital (la clave privada firma y la pública verifica, por ejemplo con GPG).`},
+{t:`5.3 Usos reales en seguridad`,why:`Conectar la técnica con el trabajo de un analista fija el concepto.`,d:[`Piensa en el trabajo de un analista de seguridad; no hay comando.`],q:`Nombra cuatro usos de los hashes en ciberseguridad.`,a:`Comprobar descargas e imágenes ISO; identificar muestras de malware con su hash SHA-256 en informes y servicios de inteligencia; guardar contraseñas con sal y función lenta; asegurar la evidencia forense (hash del disco antes y después, para la cadena de custodia); y detectar cambios en ficheros críticos del sistema.`}
+]},
+{t:`Parte 6. Reto final y limpieza`,intro:`<p>Ahora automatizas lo que has hecho a mano y dejas el sistema como estaba.</p>`,steps:[
+{t:`6.1 Reto: tu propio verificador`,why:`Una comprobación automática es lo que se usa de verdad en la práctica.`,d:[`Escribe un script <code>verifica.sh</code> que reciba un manifiesto y muestre INTEGRO si todos los ficheros coinciden o ALTERADO si no. Pista: el código de salida de <code>sha256sum -c</code> y un <code>if</code>.`,`Pruébalo con <code>SUMAS3</code> antes y después de restaurar <code>b.txt</code> con <code>printf b &gt; b.txt</code>.`],q:`Escribe el script y el resultado de cada prueba.`,a:`<pre>cat &gt; verifica.sh &lt;&lt; 'EOF'
+#!/bin/bash
+if sha256sum -c --quiet "$1" &gt; /dev/null 2&gt;&amp;1; then echo INTEGRO; else echo ALTERADO; fi
+EOF
+chmod +x verifica.sh
+./verifica.sh SUMAS3</pre>Con <code>b.txt</code> modificado sale ALTERADO; tras restaurarlo con <code>printf b &gt; b.txt</code> sale INTEGRO. Un manifiesto que no existe también da ALTERADO (fallo seguro). Redirigir la salida a <code>/dev/null</code> evita que se imprima el FAILED.`},
+{t:`6.2 Limpieza`,why:`Deja el sistema como estaba.`,d:[`Sal de la carpeta y bórrala: <code>cd ~ &amp;&amp; rm -r /tmp/p11-practica</code> y comprueba con <code>ls /tmp</code>.`,`Si instalaste openssl tú en el paso 0.1 (si ya venía instalado, déjalo): <code>sudo apt purge -y openssl</code>. O restaura la instantánea «base-limpia».`],q:`¿Qué hash guardarías como referencia de un fichero importante y dónde lo guardarías?`,a:`SHA-256 (o superior), guardado en un lugar distinto al fichero y protegido contra escritura (otro equipo, medio de solo lectura o firmado), porque un hash almacenado junto al fichero y sin protección lo puede cambiar el mismo atacante.`}
+]}
+];
+var done={},total=0,root=document.getElementById("root");
+function sv(k,v){try{localStorage.setItem("p11:"+k,v)}catch(e){}}
+function ld(k){try{return localStorage.getItem("p11:"+k)||""}catch(e){return ""}}
+P.forEach(function(p,pi){
+ var h="<h2>"+p.t+"</h2><div>"+p.intro+"</div>";
+ p.steps.forEach(function(s,si){total++;var k=pi+"-"+si;
+  h+='<div class="step" id="s'+k+'"><h3>'+s.t+'</h3><p class="why">'+s.why+'</p><ol>'+s.d.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ol><div class="q">'+s.q+'</div><textarea data-k="'+k+'" aria-label="Tu respuesta" placeholder="Escribe aquí tu respuesta"></textarea><details><summary>Comprobar mi respuesta (escribe antes la tuya)</summary><div>'+s.a+'</div></details><label class="chk"><input type="checkbox" data-c="'+k+'"> Paso completado</label></div>'});
+ var d=document.createElement("div");d.innerHTML=h;root.appendChild(d)});
+function upd(){var n=Object.keys(done).length;document.getElementById("sc").textContent=n+" / "+total+" pasos";document.getElementById("pb").style.width=(n/total*100)+"%"}
+[].forEach.call(document.querySelectorAll("textarea[data-k]"),function(t){t.value=ld("t"+t.dataset.k);t.oninput=function(){sv("t"+t.dataset.k,t.value)}});
+[].forEach.call(document.querySelectorAll("input[data-c]"),function(c){var k=c.dataset.c;
+ function ap(){document.getElementById("s"+k).classList.toggle("done",c.checked);if(c.checked)done[k]=1;else delete done[k];upd()}
+ c.checked=ld("c"+k)==="1";ap();c.onchange=function(){sv("c"+k,c.checked?"1":"0");ap()}});
+var tp=document.getElementById("tpl");var s0=ld("tpl");if(s0)tp.value=s0;tp.oninput=function(){sv("tpl",tp.value)};
+upd();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Práctica 6: Linux, usuarios, grupos y permisos</title>
+<style>
+:root{--bg:#f4f1ec;--panel:#fffdf9;--ink:#1d2328;--mute:#5d666e;--line:#d9d3c8;--acc:#0d6b66;--ok:#1b6e3a;--code:#ebe6dc;--hi:#fff1c2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:800px;margin:0 auto;padding:22px 16px 70px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.3rem;margin:34px 0 6px}
+h3{font-size:1.05rem;margin:0 0 6px;font-family:system-ui,sans-serif}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+code{font-family:Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px}
+.note{background:var(--hi);padding:10px 14px;margin:14px 0;font-size:.95rem}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;display:flex;gap:12px;align-items:center;font:.9rem system-ui,sans-serif;border-bottom:1px solid var(--line)}
+.prog{flex:1;height:8px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.btn{display:inline-block;background:var(--acc);color:var(--bg);padding:8px 14px;text-decoration:none;font:600 .92rem system-ui,sans-serif;border:0;cursor:pointer}
+.btn:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #d99a00;outline-offset:2px}
+.step{background:var(--panel);border:1px solid var(--line);padding:16px;margin:14px 0}
+.step.done{border-left:5px solid var(--ok)}
+.why{color:var(--mute);font-size:.95rem}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+.q{border-left:3px solid var(--acc);padding-left:12px;margin:12px 0;font-weight:600}
+textarea{width:100%;min-height:64px;padding:8px;background:var(--code);color:var(--ink);border:1px solid var(--line);font:.92rem Consolas,Menlo,monospace}
+details{margin:8px 0}summary{cursor:pointer;color:var(--acc);font:600 .92rem system-ui,sans-serif}
+details div{padding:8px 0 0;font-size:.95rem}
+label.chk{display:block;margin-top:10px;font:.92rem system-ui,sans-serif;cursor:pointer}
+.tpl{white-space:pre-wrap}
+pre{background:var(--code);padding:12px;overflow-x:auto;font:.84rem/1.5 Consolas,Menlo,monospace;margin:10px 0;border:1px solid var(--line)}
+.cs{width:100%;border-collapse:collapse;font:.88rem system-ui,sans-serif;margin:10px 0}.cs td,.cs th{border:1px solid var(--line);padding:6px 8px;text-align:left}.cs td:first-child{font-family:Consolas,Menlo,monospace}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Práctica 6. Linux: usuarios, grupos y permisos</h1>
+<p class="mute">Aprendes quién puede leer, escribir y ejecutar qué en Linux, y por qué dar el mínimo privilegio es una de las defensas más baratas y eficaces. Todo se prueba en tu propia VM, con usuarios de prueba que creas y borras tú.</p>
+
+<div class="note"><b>Antes de empezar.</b> Necesitas una VM Ubuntu o Debian recién instalada (restaurada desde «base-limpia») o WSL, y un usuario con <code>sudo</code>. Los cambios de esta práctica son reales pero seguros: crearás dos usuarios de prueba (lucia y marcos), un grupo y una regla de sudo, y el último paso lo elimina todo. Trabajas en <code>/tmp/p6-practica</code> en lugar de tu carpeta personal porque en muchas distribuciones tu home es <code>drwxr-x---</code> y los otros usuarios no podrían ni entrar (es una lección en sí misma). Los fallos de permisos son lo esperado en muchos pasos: se trata de verlos. Escribe los comandos a mano. Los mensajes exactos pueden variar un poco según la versión de tu sistema. Nunca hagas estas pruebas en una máquina ajena o de producción.</div>
+
+<div class="bar"><span id="sc">0 / 0 pasos</span><div class="prog"><i id="pb"></i></div></div>
+<div id="root"></div>
+
+<h2>Si algo no funciona</h2>
+<div class="tw"><table class="cs"><tr><th>Síntoma</th><th>Causa probable y solución</th></tr>
+<tr><td>Permission denied</td><td>En esta práctica es lo esperado en muchos pasos: se trata de verlo y explicar por qué.</td></tr>
+<tr><td>No puedes entrar en un directorio</td><td>Falta el permiso x en el directorio (w y r no bastan para entrar).</td></tr>
+<tr><td>chown o adduser dicen que no tienes permiso</td><td>Necesitan <code>sudo</code>.</td></tr>
+<tr><td>El usuario ya existe</td><td>Comprueba con <code>getent passwd NOMBRE</code>. En una VM que no esté limpia puede haber usuarios previos: no reutilices ni borres uno que no hayas creado tú en esta práctica; cambia el nombre de tu usuario de prueba.</td></tr>
+<tr><td>su dice «Authentication failure»</td><td>La contraseña es la del usuario al que cambias, no la tuya.</td></tr>
+<tr><td>sudo dice que el usuario no está en sudoers</td><td>Es el resultado esperado para un usuario sin regla; solo debe poder lo que le concediste.</td></tr>
+</table></div>
+
+<h2>Chuleta de permisos</h2>
+<div class="tw"><table class="cs"><tr><th>Idea</th><th>Detalle</th></tr>
+<tr><td>r w x</td><td>4 + 2 + 1. rw- = 6, r-x = 5, rwx = 7</td></tr>
+<tr><td>-rwxr-x---</td><td>tipo, dueño (u), grupo (g) y otros (o): 750</td></tr>
+<tr><td>chmod u+x f</td><td>Cambia permisos en letras (u, g, o, a con + - =)</td></tr>
+<tr><td>chmod 640 f</td><td>Cambia permisos en octal</td></tr>
+<tr><td>chown u:g f</td><td>Cambia dueño y grupo (necesita sudo)</td></tr>
+<tr><td>directorio</td><td>r lista, w crea o borra dentro, x permite entrar</td></tr>
+<tr><td>sudo -l</td><td>Muestra qué puedes ejecutar con sudo</td></tr>
+</table></div>
+<h2>Plantilla: informe de auditoría de permisos</h2>
+<p class="mute">Rellénala en el último paso con un fichero o carpeta que hayas auditado. Se guarda en tu navegador.</p>
+<textarea id="tpl" class="tpl" style="min-height:230px" aria-label="Plantilla de auditoría">Fichero o carpeta auditado:
+Dueño, grupo y permisos actuales:
+Riesgo (quién puede leer, escribir o ejecutar):
+Cambio propuesto (comando exacto):
+Comprobación tras el cambio:
+Usuarios y grupos afectados:
+Principio aplicado (mínimo privilegio):</textarea>
+</main>
+
+<script>
+var P=[
+{t:`Parte 0. Preparar el laboratorio`,intro:`<p><b>Máquina limpia.</b> Esta práctica es independiente: no necesita ninguna otra. Restaura la instantánea «base-limpia» (o un clon enlazado) de una VM Ubuntu o Debian recién instalada y actualizada (si usas la VM de Cisco «Cybersecurity LabVM Workstation», «base-limpia» es esa VM tal como te la entregan: crea la instantánea antes de tocar nada), y haz después una instantánea intermedia llamada «antes-de-esta-practica» por si algo sale mal.</p><p><b>Comprueba antes que los nombres de prueba no existen:</b> <code>getent passwd lucia marcos; getent group analistas</code>. Si no sale nada, sigue. Si sale algo, esa cuenta o grupo ya existía en tu sistema y no debes borrarla al final: usa otros nombres o restaura la instantánea. Tu usuario necesita <code>sudo</code> y te pedirá su contraseña.</p><p>Crea la carpeta de trabajo con cuatro ficheros y un subdirectorio, y fija sus permisos de forma explícita para que todos partáis del mismo estado:</p><pre>mkdir -p /tmp/p6-practica/proyecto &amp;&amp; cd /tmp/p6-practica
+echo "Informacion publica del equipo" &gt; publico.txt
+echo "Notas internas del analista" &gt; notas.txt
+echo "Credencial de pruebas: no real" &gt; secreto.txt
+printf '#!/bin/bash\\necho "Hola desde el script"\\n' &gt; script.sh
+echo "Informe en borrador" &gt; proyecto/informe.txt
+chmod 644 publico.txt notas.txt secreto.txt script.sh proyecto/informe.txt
+chmod 755 /tmp/p6-practica proyecto</pre><p>El contenido es inventado: ningún fichero guarda una credencial real. Todo lo que verás es la historia de cómo un permiso demasiado abierto expone algo que debería ser privado.</p>`,steps:[
+{t:`0.1 Leer los permisos`,why:`Antes de arreglar permisos hay que saber leerlos.`,d:[`Ejecuta <code>ls -l</code> y <code>ls -ld proyecto</code>.`],q:`Descompón <code>-rw-r--r--</code> en sus cuatro partes. ¿Quién puede leer <code>secreto.txt</code> ahora mismo?`,a:`El primer carácter es el tipo (- fichero, d directorio). Después van tres bloques: dueño (rw-: lee y escribe), grupo (r--: solo lee) y otros (r--: solo lee). Ahora mismo cualquier usuario del sistema puede leer secreto.txt: eso es justo el problema que vas a arreglar. proyecto empieza por d y muestra drwxr-xr-x.`}
+]},
+
+{t:`Parte 1. Entender quién eres`,intro:`<p>Linux decide cada acceso comparando tu usuario y tus grupos con los permisos del fichero.</p>`,steps:[
+{t:`1.1 Tu identidad`,why:`Los permisos se evalúan contra tu UID y tus grupos.`,d:[`Ejecuta <code>whoami</code>, <code>id</code> y <code>groups</code>.`],q:`¿Qué es tu UID, a qué grupos perteneces y qué grupo suele dar permiso de sudo en Ubuntu y Debian?`,a:`El UID es el número que identifica a tu usuario (suele ser 1000 para el primero que se crea). id lista también tu grupo principal y los suplementarios. En Ubuntu y Debian el grupo sudo permite usar sudo; en otras distribuciones se llama wheel. Root tiene UID 0 y no está sujeto a los permisos normales: por eso interesa usarlo lo menos posible.`},
+{t:`1.2 Los permisos en directorios`,why:`En un directorio las letras significan otra cosa, y es fuente de errores.`,d:[`Mira de nuevo <code>ls -ld proyecto</code>.`],q:`¿Qué significan r, w y x en un directorio?`,a:`r permite listar su contenido, w permite crear, borrar o renombrar ficheros dentro y x permite entrar y atravesarlo (cd y acceder a lo que hay dentro). Sin x en un directorio no se llega a nada de lo que contiene, aunque el fichero tenga todos los permisos.`},
+{t:`1.3 Números y letras`,why:`Los administradores usan constantemente la notación octal.`,d:[`Recuerda r = 4, w = 2, x = 1 y suma por bloque.`],q:`Pasa <code>rwxr-x---</code> a octal y <code>640</code> a letras.`,a:`rwxr-x--- = 750 (7 = 4+2+1, 5 = 4+1, 0). 640 = rw-r----- (6 = rw-, 4 = r--, 0 = ---).`}
+]},
+
+{t:`Parte 2. Usuarios y grupos`,intro:`<p>Crearás dos usuarios de prueba y un grupo. Así podrás comprobar desde fuera qué ve cada uno, sin necesitar contraseñas: <code>sudo -u usuario comando</code> ejecuta un comando como ese usuario.</p>`,steps:[
+{t:`2.1 Crear usuarios y mirar dónde se guardan`,why:`Saber en qué ficheros vive una cuenta es base del análisis de host.`,d:[`Ejecuta <code>sudo useradd -m -s /bin/bash lucia</code> y lo mismo con <code>marcos</code>.`,`Ejecuta <code>id lucia</code> y <code>grep -E "^(lucia|marcos):" /etc/passwd</code>.`,`Ejecuta <code>sudo grep -E "^(lucia|marcos):" /etc/shadow</code> y <code>ls -l /etc/passwd /etc/shadow</code>.`],q:`¿Qué campos tiene una línea de /etc/passwd y por qué las contraseñas no están ahí sino en /etc/shadow?`,a:`nombre:x:UID:GID:comentario:home:shell. La x indica que la contraseña está en otro sitio. /etc/passwd lo pueden leer todos los usuarios (-rw-r--r--) porque muchos programas necesitan resolver nombres; /etc/shadow solo root y el grupo shadow (-rw-r-----), porque guarda los hashes y quien los lee puede intentar romperlos. En lucia y marcos verás un ! o * en el campo de la contraseña: la cuenta no tiene una contraseña válida, y por eso solo puedes usarla con sudo -u.`},
+{t:`2.2 Crear un grupo y añadir a lucia`,why:`Los grupos permiten dar permisos a un conjunto de personas sin tocar fichero por fichero.`,d:[`Ejecuta <code>sudo groupadd analistas</code> y <code>sudo usermod -aG analistas lucia</code>.`,`Comprueba con <code>id lucia</code>, <code>id marcos</code> y <code>getent group analistas</code>.`],q:`¿Para qué sirve la -a en <code>usermod -aG</code>? ¿Qué pasaría si se olvida?`,a:`-a añade el grupo a los que ya tiene el usuario. Sin -a, -G sustituye todos sus grupos suplementarios por la lista que escribes y la persona puede perder acceso a otros grupos (incluido sudo) sin que te des cuenta. Fíjate en que marcos no está en analistas: será el usuario sin relación.`}
+]},
+
+{t:`Parte 3. chmod: abrir y cerrar permisos`,intro:`<p>Ahora comprobarás desde fuera qué consigue ver cada usuario. Recuerda que lucia y marcos son «otros» para tus ficheros.</p>`,steps:[
+{t:`3.1 Cerrar un secreto`,why:`El fallo más común de permisos es dejar abierto algo que no debería.`,d:[`Como lucia, lee el fichero: <code>sudo -u lucia cat /tmp/p6-practica/secreto.txt</code>.`,`Ciérralo: <code>chmod 600 secreto.txt</code> (estando en /tmp/p6-practica).`,`Repite la lectura como lucia y mira <code>ls -l secreto.txt</code>.`],q:`¿Por qué podía leerlo lucia antes y por qué ya no puede?`,a:`Antes tenía 644: el bloque de otros tenía r, y lucia es «otros» respecto a ese fichero. Con 600 solo el dueño lee y escribe, y lucia recibe <code>Permission denied</code>. Es el principio de empezar cerrado y abrir solo lo necesario.`},
+{t:`3.2 Directorios y la x`,why:`Quitar la x a un directorio bloquea todo lo que hay dentro.`,d:[`Como lucia: <code>sudo -u lucia ls /tmp/p6-practica/proyecto</code> (funciona).`,`Ejecuta <code>chmod 750 proyecto</code> y repite el comando como lucia.`],q:`¿Qué ha cambiado y por qué falla ahora?`,a:`Con 750 el bloque de otros pasa a ---: lucia ya no puede listar ni entrar en proyecto y obtiene Permission denied. Aún no hemos dado acceso al grupo; llegará en la Parte 4.`},
+{t:`3.3 Permiso de ejecución`,why:`Sin x un fichero no se ejecuta; con x de más, un descargado puede ejecutarse.`,d:[`Ejecuta <code>./script.sh</code> y anota el error.`,`Dale permiso con <code>chmod u+x script.sh</code> y ejecútalo otra vez.`],q:`¿Por qué fallaba al principio y por qué conviene no dar x a ficheros descargados que no conoces?`,a:`Fallaba con Permission denied porque el fichero tenía 644 y no era ejecutable. Tras u+x imprime «Hola desde el script». Dar x a un fichero desconocido es el paso que convierte un fichero cualquiera en un programa: muchos ataques consisten en conseguir que el usuario lo haga.`},
+{t:`3.4 El peligro del 777`,why:`Dar todos los permisos a todo el mundo parece una solución rápida, y es una trampa.`,d:[`Ejecuta <code>chmod 777 notas.txt</code>.`,`Como lucia: <code>sudo -u lucia sh -c 'echo "modificado por lucia" &gt;&gt; /tmp/p6-practica/notas.txt'</code> y mira <code>cat notas.txt</code>.`,`Repara con <code>chmod 640 notas.txt</code>.`],q:`¿Qué ocurrió y por qué 777 es mala idea?`,a:`Un usuario sin relación con el fichero lo ha modificado, porque 777 da escritura a todos. En un servidor real, un fichero de configuración o un script con 777 permite que cualquier cuenta comprometida lo cambie (por ejemplo, para ejecutar su código con los privilegios de quien lo use). Con 640 solo el dueño escribe y el grupo lee.`}
+]},
+
+{t:`Parte 4. chgrp y chown: compartir de forma controlada`,intro:`<p>La forma correcta de compartir con un equipo es un grupo, no abrir el fichero a todos.</p>`,steps:[
+{t:`4.1 Dar acceso solo al grupo`,why:`Es el caso de uso real: el equipo accede, el resto no.`,d:[`Ejecuta <code>sudo chgrp -R analistas proyecto</code> y <code>chmod 640 proyecto/informe.txt</code>.`,`Prueba como lucia: <code>sudo -u lucia cat /tmp/p6-practica/proyecto/informe.txt</code>.`,`Prueba como marcos el mismo comando.`],q:`¿Quién puede leer el informe y por qué? Mira también <code>ls -l proyecto</code> y <code>ls -ld proyecto</code>.`,a:`Lucia sí: pertenece a analistas, el directorio es 750 con grupo analistas (r-x, entra) y el fichero 640 (grupo r, lee). Marcos no: es «otros» y recibe Permission denied. Se necesitan permisos correctos en el directorio y en el fichero.`},
+{t:`4.2 Dar escritura al grupo`,why:`Compartir lectura no es lo mismo que compartir escritura.`,d:[`Como lucia intenta añadir una línea: <code>sudo -u lucia sh -c 'echo "linea de lucia" &gt;&gt; /tmp/p6-practica/proyecto/informe.txt'</code> (fallará).`,`Dale escritura al grupo con <code>chmod g+w proyecto/informe.txt</code> y repítelo.`],q:`¿Por qué falló la primera vez y qué permisos tiene ahora el fichero?`,a:`El fichero era 640: el grupo solo tenía lectura. Con g+w pasa a 660 (rw-rw----) y lucia puede escribir. Marcos sigue sin acceso. Compruébalo con cat proyecto/informe.txt, que ahora muestra la línea de lucia.`},
+{t:`4.3 Cambiar el dueño`,why:`Cambiar el dueño transfiere el control del fichero, y es una operación de administrador.`,d:[`Ejecuta <code>sudo chown lucia secreto.txt</code> y <code>ls -l secreto.txt</code>.`,`Intenta leerlo tú: <code>cat secreto.txt</code>.`,`Devuélvelo con <code>sudo chown $(whoami) secreto.txt</code>.`],q:`¿Por qué ya no puedes leer tu propio fichero y por qué hace falta sudo para chown?`,a:`El dueño ahora es lucia y el permiso 600 solo da acceso al dueño, así que tú pasas a ser «otros». chown requiere root porque, si cualquiera pudiera regalar o quitarse ficheros, se podrían saltar cuotas y controles. Fíjate: ser dueño de algo da más poder que cualquier otra cosa.`}
+]},
+
+{t:`Parte 5. sudo y mínimo privilegio`,intro:`<p>Mínimo privilegio: cada persona o programa recibe solo lo imprescindible. Sudo permite concederlo con precisión en lugar de entregar la cuenta root.</p>`,steps:[
+{t:`5.1 Qué hace sudo y qué deja registrado`,why:`Cada uso de sudo deja rastro: ahí empieza la auditoría.`,d:[`Ejecuta <code>sudo whoami</code> y <code>sudo -u lucia whoami</code>.`,`Mira el registro: <code>sudo grep "COMMAND=" /var/log/auth.log | tail -n 3</code>. Si el fichero no existe, usa <code>sudo journalctl _COMM=sudo -n 5</code>.`],q:`¿Qué respondió cada whoami y qué información guarda el log de cada uso de sudo?`,a:`El primero responde root y el segundo lucia. El log guarda quién lo ejecutó, desde qué terminal, en qué carpeta, como qué usuario y el comando completo, con un formato como este: <code>Dec 3 08:10:15 srv sudo: ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/apt update</code>. Por eso es mejor sudo que iniciar sesión como root: queda quién hizo qué.`},
+{t:`5.2 Dar permiso para un solo comando`,why:`Mejor una regla que permita un comando que una cuenta con acceso total.`,d:[`Crea la regla: <code>sudo sh -c "umask 0227 &amp;&amp; echo 'lucia ALL=(root) NOPASSWD: /usr/bin/whoami' &gt; /etc/sudoers.d/lucia"</code>.`,`Ciérrala y valídala: <code>sudo chmod 440 /etc/sudoers.d/lucia</code> y <code>sudo visudo -cf /etc/sudoers.d/lucia</code>.`,`Prueba el comando permitido: <code>sudo -u lucia sudo -n whoami</code>.`,`Prueba uno no permitido: <code>sudo -u lucia sudo -n cat /etc/shadow</code>. Después mira <code>sudo -l -U lucia</code>.`],q:`¿Qué ocurre con cada comando y qué ventaja tiene esto frente a hacer a lucia administradora?`,a:`El permitido responde root; el otro se rechaza (el mensaje exacto depende de la versión: suele indicar que hace falta contraseña o que no está permitido). Un intento así queda registrado en el log de autenticación, igual que cuando un usuario sin permiso intenta leer /etc/shadow con sudo. sudo -l -U lucia lista solo ese comando. La ventaja es que si la cuenta de lucia se compromete, el daño queda limitado a lo que la regla permite. El umask 0227 crea el fichero ya con modo 0440, el que espera sudo en /etc/sudoers.d (así evitas avisos de «bad permissions»). Importante: nunca edites /etc/sudoers con un editor normal; usa visudo, que valida la sintaxis y evita dejarte sin sudo.`},
+{t:`5.3 Aplicarlo a casos reales`,why:`El mínimo privilegio se decide caso por caso.`,d:[`Piensa en tres personas: un becario que solo debe ver logs, un administrador de la base de datos y un servicio web.`],q:`¿Qué permisos darías a cada uno y qué nunca darías?`,a:`El becario: lectura de los logs, mejor con un grupo de solo lectura y sin sudo. El administrador de BD: acceso a su servicio y sus ficheros, y como mucho sudo para comandos concretos de ese servicio. El servicio web: un usuario propio sin shell ni sudo, y escritura solo en su carpeta. Nunca: sudo total sin necesidad, contraseñas compartidas, permisos 777 o servicios ejecutándose como root.`}
+]},
+
+{t:`Parte 6. Auditoría y limpieza`,intro:`<p>Un analista no solo configura: también revisa qué hay mal puesto.</p>`,steps:[
+{t:`6.1 Permiso setuid`,why:`El bit setuid es una pieza clave de la escalada de privilegios.`,d:[`Ejecuta <code>ls -l /usr/bin/passwd</code>.`,`Lista los de la carpeta: <code>find /usr/bin -perm -4000 -ls 2&gt;/dev/null</code>.`],q:`¿Qué significa la s de <code>-rwsr-xr-x</code> y por qué conviene vigilar esos ficheros?`,a:`El bit setuid hace que el programa se ejecute con los privilegios de su dueño (root), no de quien lo lanza. passwd lo necesita para poder escribir en /etc/shadow. Cualquier fallo en un programa setuid permite escalar a root, y un setuid creado por un atacante es una puerta trasera clásica. Por eso se mantiene un inventario de estos ficheros y se vigila cualquiera nuevo.`},
+{t:`6.2 Reto: encuentra el error`,why:`Practica el razonamiento que se pide en la práctica profesional y en los exámenes.`,d:[`Para cada caso di qué está mal y cómo lo corregirías: (a) <code>-rwxrwxrwx root root /etc/cron.daily/backup.sh</code>; (b) <code>-rw-r--r-- ana ana /home/ana/.ssh/id_rsa</code>; (c) <code>-rw-rw-rw- www-data www-data /var/www/html/config.php</code> con las credenciales de la base de datos; (d) <code>-rwsr-xr-x root root /usr/local/bin/editor</code>.`],q:`Escribe el problema y el comando de corrección de cada uno.`,a:`(a) Cualquiera puede modificar un script que root ejecuta a diario: escalada a root. <code>chmod 755 /etc/cron.daily/backup.sh</code> (o 700). (b) Una clave privada legible por otros: <code>chmod 600 ~/.ssh/id_rsa</code> (OpenSSH incluso la rechaza si está abierta). (c) Credenciales legibles y modificables por todos: <code>chmod 640</code> con dueño root y grupo www-data. (d) Un editor setuid root permite editar cualquier fichero del sistema: <code>chmod u-s /usr/local/bin/editor</code> y averiguar quién lo creó.`},
+{t:`6.3 Limpieza`,why:`Un lab no debe dejar cuentas ni reglas olvidadas.`,d:[`Elimina la regla y los usuarios: <code>sudo rm /etc/sudoers.d/lucia</code>, <code>sudo userdel -r lucia</code> y <code>sudo userdel -r marcos</code>.`,`Elimina el grupo y la carpeta: <code>sudo groupdel analistas</code> y <code>rm -r /tmp/p6-practica</code>.`,`Comprueba con <code>id lucia</code>. Si <code>userdel</code> avisa de que no encuentra el buzón de correo (mail spool), es normal: el usuario se ha borrado igualmente.`],q:`¿Qué mensaje debe darte <code>id lucia</code> y por qué importa limpiar?`,a:`Algo como «no such user», que confirma que la cuenta ya no existe. Limpiar importa porque las cuentas y reglas olvidadas son superficie de ataque, y en una empresa se auditan: cada cuenta debería tener un dueño y un motivo. Revisa bien la ruta antes de ejecutar rm -r.`}
+]}
+];
+var done={},total=0,root=document.getElementById("root");
+function sv(k,v){try{localStorage.setItem("p6:"+k,v)}catch(e){}}
+function ld(k){try{return localStorage.getItem("p6:"+k)||""}catch(e){return ""}}
+P.forEach(function(p,pi){
+ var h="<h2>"+p.t+"</h2><div>"+p.intro+"</div>";
+ p.steps.forEach(function(s,si){total++;var k=pi+"-"+si;
+  h+='<div class="step" id="s'+k+'"><h3>'+s.t+'</h3><p class="why">'+s.why+'</p><ol>'+s.d.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ol><div class="q">'+s.q+'</div><textarea data-k="'+k+'" aria-label="Tu respuesta" placeholder="Escribe aquí tu respuesta"></textarea><details><summary>Comprobar mi respuesta (escribe antes la tuya)</summary><div>'+s.a+'</div></details><label class="chk"><input type="checkbox" data-c="'+k+'"> Paso completado</label></div>'});
+ var d=document.createElement("div");d.innerHTML=h;root.appendChild(d)});
+function upd(){var n=Object.keys(done).length;document.getElementById("sc").textContent=n+" / "+total+" pasos";document.getElementById("pb").style.width=(n/total*100)+"%"}
+[].forEach.call(document.querySelectorAll("textarea[data-k]"),function(t){t.value=ld("t"+t.dataset.k);t.oninput=function(){sv("t"+t.dataset.k,t.value)}});
+[].forEach.call(document.querySelectorAll("input[data-c]"),function(c){var k=c.dataset.c;
+ function ap(){document.getElementById("s"+k).classList.toggle("done",c.checked);if(c.checked)done[k]=1;else delete done[k];upd()}
+ c.checked=ld("c"+k)==="1";ap();c.onchange=function(){sv("c"+k,c.checked?"1":"0");ap()}});
+upd();
+</script>
+</body>
+</html>

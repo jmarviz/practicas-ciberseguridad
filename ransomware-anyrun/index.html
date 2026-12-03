@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Práctica 2: ransomware en ANY.RUN</title>
+<style>
+:root{--bg:#f4f1ec;--panel:#fffdf9;--ink:#1d2328;--mute:#5d666e;--line:#d9d3c8;--acc:#0d6b66;--ok:#1b6e3a;--code:#ebe6dc;--hi:#fff1c2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:800px;margin:0 auto;padding:22px 16px 70px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.3rem;margin:34px 0 6px}
+h3{font-size:1.05rem;margin:0 0 6px;font-family:system-ui,sans-serif}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+code{font-family:Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px}
+.note{background:var(--hi);padding:10px 14px;margin:14px 0;font-size:.95rem}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;display:flex;gap:12px;align-items:center;font:.9rem system-ui,sans-serif;border-bottom:1px solid var(--line)}
+.prog{flex:1;height:8px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.btn{display:inline-block;background:var(--acc);color:var(--bg);padding:8px 14px;text-decoration:none;font:600 .92rem system-ui,sans-serif;border:0;cursor:pointer}
+.btn:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #d99a00;outline-offset:2px}
+.step{background:var(--panel);border:1px solid var(--line);padding:16px;margin:14px 0}
+.step.done{border-left:5px solid var(--ok)}
+.why{color:var(--mute);font-size:.95rem}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+.q{border-left:3px solid var(--acc);padding-left:12px;margin:12px 0;font-weight:600}
+textarea{width:100%;min-height:64px;padding:8px;background:var(--code);color:var(--ink);border:1px solid var(--line);font:.92rem Consolas,Menlo,monospace}
+details{margin:8px 0}summary{cursor:pointer;color:var(--acc);font:600 .92rem system-ui,sans-serif}
+details div{padding:8px 0 0;font-size:.95rem}
+label.chk{display:block;margin-top:10px;font:.92rem system-ui,sans-serif;cursor:pointer}
+.tpl{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Práctica 2. Ransomware en ANY.RUN</h1>
+<p class="mute">Todo se hace en el sitio real, sobre informes públicos de ransomware. Tú abres, miras y respondes; aquí tienes qué mirar, por qué importa y la respuesta para comprobar.</p>
+
+<div class="note"><b>Antes de empezar.</b> El ransomware real cifra ficheros: nunca descargues ni ejecutes estas muestras. Solo lees informes ya hechos: no subas ni ejecutes nada, porque con la cuenta gratuita todo lo que subes queda público. Esa cuenta solo tiene Windows 7 de 32 bits, análisis de unos 60 segundos y no muestra el detalle de las reglas Suricata. Si entras como invitado, algunas funciones pueden pedirte registrarte (el lab de Cisco también lo avisa). Por eso cada parte tiene un botón con la versión en texto del informe, que debería abrirse sin cuenta, y algunos pasos traen un aviso para invitados. Si un botón o pestaña tiene otro nombre en tu pantalla, busca el equivalente: la interfaz cambia con el tiempo y pestañas como HTTP Requests, Connections, DNS o Threats pueden aparecer agrupadas o con otro nombre. Las respuestas se basan en el resumen público de cada informe; los detalles que no aparecen ahí (URLs, IPs) los anotas tú. Nunca visites las URLs del malware.</div>
+
+<div class="bar"><span id="sc">0 / 0 pasos</span><div class="prog"><i id="pb"></i></div></div>
+<div id="root"></div>
+
+<h2>Si algo no funciona</h2>
+<div class="tw"><table class="cs"><tr><th>Síntoma</th><th>Causa probable y solución</th></tr>
+<tr><td>Te pide registrarte o iniciar sesión</td><td>La cuenta gratuita y el modo invitado tienen límites. Usa el botón «Versión en texto» de cada parte, que debería abrirse sin cuenta, y mira solo lo que el informe deja ver.</td></tr>
+<tr><td>Una pestaña o botón tiene otro nombre</td><td>La interfaz cambia con el tiempo. Busca el equivalente: HTTP Requests, Connections, DNS y Threats pueden aparecer agrupadas o renombradas.</td></tr>
+<tr><td>El enlace no abre o el informe ya no existe</td><td>Un informe público puede retirarse. Anótalo y no inventes datos: pide otro informe público de la misma familia de malware para repetir el paso (orientativo).</td></tr>
+<tr><td>No coincide una IP, URL o hash con la solución</td><td>La solución se basa en el resumen público; los detalles que no aparecen ahí los anotas tú. Si tu pantalla muestra otra cosa, apunta lo que ves.</td></tr>
+<tr><td>No ves el detalle de las reglas Suricata</td><td>Es una limitación de la cuenta gratuita. Trabaja con el resumen del informe y con la versión en texto.</td></tr>
+<tr><td>No ves vssadmin o bcdedit</td><td>Mira la cadena de procesos y las líneas de comandos de cmd.exe y powershell.exe; si la versión gratuita no las muestra, usa la versión en texto del informe.</td></tr>
+</table></div>
+
+<h2>Chuleta de términos y comandos</h2>
+<div class="tw"><table class="cs"><tr><th>Término o comando</th><th>Qué significa</th></tr>
+<tr><td>vssadmin delete shadows /all /quiet</td><td>Borra las copias de sombra de Windows para impedir restaurar ficheros.</td></tr>
+<tr><td>bcdedit /set {default} recoveryenabled No</td><td>Desactiva la recuperación de arranque.</td></tr>
+<tr><td>Nota de rescate</td><td>Fichero de texto que el ransomware deja en cada carpeta cifrada.</td></tr>
+<tr><td>Extensión nueva</td><td>Los ficheros cifrados cambian de extensión.</td></tr>
+<tr><td>T1486</td><td>MITRE ATT&amp;CK: datos cifrados para causar impacto.</td></tr>
+<tr><td>T1490</td><td>MITRE ATT&amp;CK: inhibir la recuperación del sistema.</td></tr>
+</table></div>
+
+<h2>Plantilla de informe de IOC</h2>
+<p class="mute">Rellénala en la Parte 4 y úsala como práctica de lo que haría un técnico real.</p>
+<textarea id="tpl" class="tpl" style="min-height:230px" aria-label="Plantilla de IOC">Muestra (nombre y enlace):
+Familia y tags:
+SHA-256 / MD5:
+Sistema del sandbox:
+Cadena de procesos:
+Comandos para impedir la recuperación (vssadmin, bcdedit):
+Extensión o nombre de los ficheros cifrados:
+Nota de rescate (nombre y ruta):
+Persistencia (clave Run):
+Mutex o IOC de red:
+Técnicas MITRE ATT&amp;CK:
+Acción recomendada:</textarea>
+</main>
+
+<script>
+var BASE="https://app.any.run/tasks/";
+var P=[
+{t:"Parte 0. Vocabulario que usarás",intro:"Ransomware: malware que cifra los ficheros de la víctima y pide un rescate para devolverlos. Copias de sombra (shadow copies): copias automáticas de Windows que permiten recuperar versiones anteriores; los atacantes las borran para que no puedas restaurar. Nota de rescate: fichero que el malware deja con instrucciones de pago. Mutex: marca interna que usa un programa para no ejecutarse dos veces; algunas familias usan nombres fijos y por eso sirven para detectarlas.",steps:[]},
+
+{t:"Parte 1. Informe guiado: e_win.exe (Babuk)",id:"3ad29db9-4023-4e89-9186-68d98b5882d5",rp:"893fc7f8824659715f67715e801fb528de325e11720670104dd945c85b7bfb4c/3ad29db9-4023-4e89-9186-68d98b5882d5",intro:"Un ransomware real analizado en el sandbox. Aquí no hay documento con macro: el propio ejecutable hace el daño.",steps:[
+{t:"1.1 Leer la cabecera",why:"Primero una idea general: qué es, en qué sistema se ejecutó y con qué etiquetas.",d:["Abre el informe y busca el veredicto, el sistema operativo y los tags."],q:"Anota el veredicto, el sistema operativo y los tags.",a:"Veredicto Malicious activity. Sistema Windows 10 Professional de 64 bits. Tags: ransomware y babuk.",g:"Con la cuenta gratuita tú no podrías lanzar esta muestra (necesita Windows 10 de 64 bits), pero sí leer su informe."},
+{t:"1.2 Indicadores maliciosos",why:"ANY.RUN resume el comportamiento en frases cortas. Aprender a leerlas ahorra mucho tiempo.",d:["Busca la lista de indicadores marcados como maliciosos y sospechosos."],q:"Apunta cuatro indicadores maliciosos y uno sospechoso.",a:"Maliciosos: Deletes shadow copies, RANSOMWARE has been detected, BABUK mutex has been found y Renames files like ransomware. Sospechoso: Starts CMD.EXE for commands execution."},
+{t:"1.3 Árbol de procesos",why:"La cadena de procesos cuenta qué hizo el programa y en qué orden.",d:["Mira el árbol de procesos y localiza los procesos hijos de e_win.exe."],q:"¿Qué procesos lanza e_win.exe y cuál hace el trabajo importante?",a:"Lanza dos cmd.exe (con su conhost.exe) y cada uno ejecuta vssadmin.exe. El trabajo importante lo hace vssadmin.exe. Aparece repetido, probablemente por si el primer intento falla."},
+{t:"1.4 Descomponer el comando",why:"Saber leer un comando es lo que te permite explicarlo a un compañero o a un jefe.",d:["Haz clic en uno de los cmd.exe y pulsa More info.","Lee Command line."],q:"Explica qué hace cada parte de: vssadmin.exe delete shadows /all /quiet",a:"vssadmin gestiona las copias de sombra de Windows. delete shadows /all borra todas. /quiet lo hace sin pedir confirmación. Así la víctima no puede restaurar versiones anteriores de sus ficheros. En MITRE ATT&amp;CK es la técnica T1490, Inhibit System Recovery."},
+{t:"1.5 El mutex",why:"Un indicador muy típico y poco conocido.",d:["Busca el indicador BABUK mutex has been found."],q:"¿Qué es un mutex y por qué ayuda a detectar esta familia?",a:"Un mutex es una marca del sistema que evita ejecutar dos copias del mismo programa. Si una familia usa siempre el mismo nombre, encontrarlo equivale a una firma: ANY.RUN lo reconoce y etiqueta la muestra como Babuk."},
+{t:"1.6 Ficheros renombrados",why:"El cifrado masivo deja rastro en los ficheros.",d:["Abre la pestaña de ficheros (Files o Modified files) y mira los nombres."],q:"¿Qué significa Renames files like ransomware? Anota un nombre de fichero modificado.",a:"Que el programa cambia el nombre o la extensión de muchos ficheros en poco tiempo, típico de un cifrado. El nombre concreto lo lees tú en la pestaña."},
+{t:"1.7 La nota de rescate",why:"El final del ataque es que la víctima se entere de lo que ha pasado.",d:["En el árbol o en la lista de procesos, localiza notepad.exe y abre More info."],q:"¿Por qué crees que aparece notepad.exe y qué dato apuntarías?",a:"Lo más probable es que abra la nota de rescate, que suele ser un fichero de texto. Apunta la ruta y el nombre del fichero que aparece en su línea de comandos."},
+{t:"1.8 Red",why:"No todo malware necesita internet.",d:["Abre las pestañas de peticiones HTTP, conexiones y DNS."],q:"¿Ves conexiones a un servidor de mando y control? ¿Qué conclusión sacas?",a:"En el resumen no hay ningún indicador de C2. Cifrar ficheros no necesita red, así que un ransomware puede hacer su daño en local. Anota si ves algún tráfico: otros tipos de malware sí usan la red para contactar con su servidor de mando y control."},
+{t:"1.9 Técnicas MITRE e IOC",why:"Así ordenas el ataque en un lenguaje común.",d:["Abre IOC y la pestaña MITRE ATT&amp;CK."],q:"Apunta el hash o nombre de un IOC y las técnicas que encuentres.",a:"Lo concreto lo lees tú. Es esperable ver T1490 (impedir la recuperación) y T1486 (Data Encrypted for Impact, el cifrado). Comprueba que aparecen.",g:"IOC y MITRE pueden pedir registro. Si te lo piden, crea la cuenta gratuita o salta este paso."}
+]},
+
+{t:"Parte 2. Otra familia, otro rastro: searchfiles.rar (MrDec)",id:"db3838aa-86f0-42e3-8897-4dea9ccb413d",rp:"55ac4687998ae823a3d16e4b8afdd0c765379fef67fc942e99eb018233a92d8c/db3838aa-86f0-42e3-8897-4dea9ccb413d",intro:"Esta muestra llega dentro de un archivo RAR y se ejecutó en Windows 7 de 32 bits, el mismo sistema que tendrías tú con la cuenta gratuita. Comparas con la Parte 1.",steps:[
+{t:"2.1 Cabecera y cadena",why:"Un archivo comprimido es otra forma habitual de entrega.",d:["Mira los tags y el árbol de procesos."],q:"¿Qué tags tiene y cuál es la cadena de procesos?",a:"Tags: ransomware y mrdec. Cadena: WinRAR.exe, luego searchfiles.exe, luego cmd.exe y por último vssadmin.exe."},
+{t:"2.2 Comparar el comando",why:"Pequeñas diferencias en un comando dicen mucho.",d:["Abre More info de cmd.exe y de vssadmin.exe."],q:"¿Qué comando de borrado de copias usa y en qué se diferencia del de Babuk?",a:"Usa vssadmin delete shadows /all, sin /quiet, así que podría pedir confirmación. Además vssadmin termina con código de salida 2, lo que sugiere que falló en el sandbox. Lo importante es el intento: sigue siendo un indicador de ransomware."},
+{t:"2.3 Persistencia",why:"Esta familia se asegura de volver a molestarte tras reiniciar.",d:["Abre los cambios de registro del proceso searchfiles.exe y busca la clave Run."],q:"¿Qué dos valores escribe en la clave Run y para qué sirve cada uno?",a:"En HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run escribe unlock, que apunta a un fichero Decoding help.hta (la nota de rescate), y searchfiles, que apunta a C:\\windows\\searchfiles.exe (relanza el ransomware)."},
+{t:"2.4 Volumen del daño",why:"El número de ficheros afectados da idea de la gravedad.",d:["Mira las estadísticas de ficheros del informe (Suspicious files, Text files)."],q:"¿Cuántos ficheros aparecen como sospechosos y qué te dice?",a:"Aparecen unos 1.600 ficheros sospechosos y varios cientos de texto. Es un volumen típico de cifrado masivo y de notas de rescate repartidas por carpetas. Comprueba las cifras exactas en tu pantalla."}
+]},
+
+{t:"Parte 3. Impedir la recuperación: comandos de una muestra real",id:"5661747a-afe0-4ade-952b-2d5c8e3afc3e",rp:"591e7f5eb141c22919a406508f63a558e3bd732fe38844cedbbea938d666e78b/5661747a-afe0-4ade-952b-2d5c8e3afc3e",intro:"Aquí el comando es largo y mezcla PowerShell, cmd, vssadmin y bcdedit. Lo vas a desmontar pieza a pieza.",steps:[
+{t:"3.1 Leer la línea de comandos",why:"Es la misma idea que descodificar el Base64 del lab de Cisco, pero aquí el texto va en claro y no hay que decodificar nada.",d:["Abre el árbol de procesos y selecciona el cmd.exe que lanza PowerShell.","Abre More info y lee Command line."],q:"¿Qué significan -nop, -w hidden y -c, y qué dos herramientas del sistema usa?",a:"-nop no carga el perfil, -w hidden oculta la ventana y -c indica el comando a ejecutar. Usa vssadmin (borra copias de sombra) y bcdedit (cambia el arranque)."},
+{t:"3.2 Entender bcdedit",why:"El borrado de copias no es lo único que impide recuperar el sistema.",d:["Localiza en el comando las dos órdenes bcdedit."],q:"¿Qué consiguen recoveryenabled No y bootstatuspolicy ignoreallfailures?",a:"La primera desactiva el entorno de recuperación de Windows, así que no podrás usar la reparación de inicio. La segunda hace que Windows ignore los fallos de arranque en lugar de ofrecer opciones de recuperación."},
+{t:"3.3 Detalles de cuidado",why:"Fíjate en cómo el atacante se asegura de que funcione en cualquier equipo.",d:["Lee de nuevo el comando buscando las palabras Sysnative, System32 y DriveType."],q:"¿Por qué menciona Sysnative y System32, y qué recorre con DriveType Fixed?",a:"Comprueba si existe vssadmin en Sysnative (un proceso de 32 bits en un Windows de 64) o en System32 y usa la ruta que valga. DriveType Fixed apunta a que recorre los discos fijos del equipo, probablemente para actuar sobre todos. El resto del comando aparece cortado en el resumen, así que léelo completo en tu pantalla."}
+]},
+
+{t:"Parte 4. Contraste y reto libre",intro:"Ahora comparas con una muestra distinta y acabas buscando tú.",steps:[
+{t:"4.1 Una muestra más simple: RansomwareApp.exe",id:"5f7c96ee-bdc5-431a-90bf-ae0e1b3bee80",rp:"b6840bd1762f0ea72328b9a61c00e9ba929b37afef88f66b3902af7af63f5e37/5f7c96ee-bdc5-431a-90bf-ae0e1b3bee80",why:"No todo el ransomware hace lo mismo. Comparar te enseña a no depender de un solo indicador.",d:["Abre este informe con los botones que hay justo debajo de esta lista de pasos.","Mira los indicadores y el número de procesos monitorizados."],q:"¿Qué indicadores tiene y qué le falta respecto a la Parte 1?",a:"El único indicador malicioso es RANSOMWARE has been detected; el resto son informativos (por ejemplo, que detecta Confuser, un empaquetador que ofusca el programa). La versión en texto del informe lista un solo proceso, RansomwareApp.exe: comprueba en pantalla cuántos procesos monitorizados ves. No hay borrado de copias de sombra ni bcdedit en el resumen. El nombre sugiere una aplicación de pruebas, pero eso lo concluyes tú: la detección se basa en el comportamiento, no en el nombre."},
+{t:"4.2 Buscar tú una muestra",why:"Es el paso real de un analista.",d:["En Public Tasks busca por el tag ransomware.","Abre un informe y busca vssadmin, bcdedit, extensiones nuevas y la nota de rescate.","Rellena la plantilla de abajo."],q:"¿Qué familia es y qué indicadores de esta práctica encuentras?",a:"Depende de lo que elijas. Comprueba si aparecen el borrado de copias, los ficheros renombrados, la persistencia en Run y la nota de rescate.",g:"El buscador de Public Tasks puede requerir cuenta gratuita. No subas ningún fichero."},
+{t:"4.3 Reflexión",why:"Qué haría un técnico real al ver esto.",d:["Imagina que tu SIEM avisa de vssadmin delete shadows /all /quiet en un equipo."],q:"¿Qué harías en los primeros minutos?",a:"Aislar el equipo de la red, avisar al analista, no apagar sin criterio, buscar el mismo comando en otros equipos y recuperar desde copias de seguridad que estén fuera de la red. Nunca pagar sin consultar al responsable."}
+]}
+];
+
+var done={},total=0,root=document.getElementById("root");
+function sv(k,v){try{localStorage.setItem("p2:"+k,v)}catch(e){}}
+function ld(k){try{return localStorage.getItem("p2:"+k)||""}catch(e){return ""}}
+P.forEach(function(p,pi){
+ var h="<h2>"+p.t+"</h2><p>"+p.intro+"</p>";
+ if(p.id)h+='<p><a class="btn" href="'+BASE+p.id+'" target="_blank" rel="noopener">Abrir informe en ANY.RUN</a> <a href="https://any.run/report/'+p.rp+'" target="_blank" rel="noopener" style="margin-left:10px">Versión en texto (sin cuenta)</a></p>';
+ p.steps.forEach(function(s,si){total++;var k=pi+"-"+si;
+  h+='<div class="step" id="s'+k+'"><h3>'+s.t+'</h3><p class="why">'+s.why+'</p><ol>'+s.d.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ol>'+(s.id?'<p><a class="btn" href="'+BASE+s.id+'" target="_blank" rel="noopener">Abrir informe en ANY.RUN</a> <a href="https://any.run/report/'+s.rp+'" target="_blank" rel="noopener" style="margin-left:10px">Versión en texto (sin cuenta)</a></p>':'')+(s.g?'<p class="why"><b>Si eres invitado o usas la cuenta gratuita:</b> '+s.g+'</p>':'')+'<div class="q">'+s.q+'</div><textarea data-k="'+k+'" aria-label="Tu respuesta" placeholder="Escribe aquí tu respuesta"></textarea><details><summary>Comprobar mi respuesta (escribe antes la tuya)</summary><div>'+s.a+'</div></details><label class="chk"><input type="checkbox" data-c="'+k+'"> Paso completado</label></div>'});
+ var d=document.createElement("div");d.innerHTML=h;root.appendChild(d)});
+function upd(){var n=Object.keys(done).length;document.getElementById("sc").textContent=n+" / "+total+" pasos";document.getElementById("pb").style.width=(n/total*100)+"%"}
+[].forEach.call(document.querySelectorAll("textarea[data-k]"),function(t){t.value=ld("t"+t.dataset.k);t.oninput=function(){sv("t"+t.dataset.k,t.value)}});
+[].forEach.call(document.querySelectorAll("input[data-c]"),function(c){var k=c.dataset.c;
+ function ap(){document.getElementById("s"+k).classList.toggle("done",c.checked);if(c.checked)done[k]=1;else delete done[k];upd()}
+ c.checked=ld("c"+k)==="1";ap();c.onchange=function(){sv("c"+k,c.checked?"1":"0");ap()}});
+var tp=document.getElementById("tpl");var sv0=ld("tpl");if(sv0)tp.value=sv0;tp.oninput=function(){sv("tpl",tp.value)};
+upd();
+</script>
+</body>
+</html>

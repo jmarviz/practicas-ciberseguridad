@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prácticas de ciberseguridad</title>
+<meta name="description" content="Prácticas guiadas de ciberseguridad paso a paso: análisis de malware, Packet Tracer, Linux, Wireshark y hashes. Preparación del CCST y del CCNA CyberOps.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%90%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f1ec;--panel:#fffdf9;--ink:#1d2328;--mute:#5d666e;--line:#d9d3c8;--acc:#0d6b66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;color-scheme:dark}}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:800px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:1.8rem;line-height:1.2;margin:0 0 8px}
+.mute{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;font:.92rem system-ui,sans-serif}
+nav a{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;text-decoration:none}
+nav a:hover,nav a:focus-visible{border-color:var(--acc);outline:2px solid var(--acc)}
+section{margin-top:34px}
+h2{font:700 1.2rem system-ui,sans-serif;margin:0 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-weight:400;font-size:.85rem;color:var(--mute)}
+section>p{margin:0 0 12px;color:var(--mute);font-size:.95rem}
+ul{list-style:none;padding:0;margin:0}
+li a{display:block;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--acc);padding:14px 16px;margin:10px 0;text-decoration:none;color:var(--ink)}
+li a:hover,li a:focus-visible{border-color:var(--acc);outline:2px solid var(--acc)}
+li b{display:block;font-family:system-ui,sans-serif}
+li span{color:var(--mute);font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Prácticas de ciberseguridad</h1>
+<p class="mute">Prácticas guiadas paso a paso, ordenadas por categoría. Elige una para empezar.</p>
+<p class="mute">Cada práctica es independiente: se hace sola, sin haber hecho ninguna otra. Las de Linux, Wireshark y hashes parten de una VM Ubuntu o Debian limpia (instantánea «base-limpia»); sirven también para la VM de Cisco «Cybersecurity LabVM Workstation», y los pasos de VirtualBox traen su equivalente en VMware.</p>
+<nav aria-label="Categorías">
+<a href="#malware">Análisis de malware (3)</a>
+<a href="#redes">Seguridad de redes (1)</a>
+<a href="#linux">Linux (5)</a>
+<a href="#trafico">Análisis de tráfico (1)</a>
+<a href="#cripto">Criptografía e integridad (1)</a>
+</nav>
+
+<section id="malware" aria-labelledby="h-malware">
+<h2 id="h-malware">Análisis de malware con ANY.RUN <small>3 prácticas</small></h2>
+<p>Lees informes públicos de un sandbox real y aprendes a interpretar procesos, red, persistencia e indicadores.</p>
+<ul>
+<li><a href="anyrun-malware/"><b>Práctica 1. Análisis dinámico de malware con ANY.RUN</b><span>Tres informes públicos reales: macros de Word, PowerShell, Emotet, IOC y MITRE ATT&amp;CK.</span></a></li>
+<li><a href="ransomware-anyrun/"><b>Práctica 2. Ransomware en ANY.RUN</b><span>Cuatro informes públicos reales: Babuk, MrDec, comandos anti-recuperación (vssadmin y bcdedit) y un contraste.</span></a></li>
+<li><a href="infostealer-anyrun/"><b>Práctica 3. Infostealers en ANY.RUN</b><span>Cinco informes públicos reales de Agent Tesla: robo de credenciales, exfiltración por FTP y procesos anfitrión legítimos.</span></a></li>
+</ul>
+</section>
+
+<section id="redes" aria-labelledby="h-redes">
+<h2 id="h-redes">Seguridad de redes con Cisco Packet Tracer <small>1 práctica</small></h2>
+<p>Configuras y compruebas dispositivos en tu propio Packet Tracer.</p>
+<ul>
+<li><a href="acls-packet-tracer/"><b>Práctica 4. ACLs extendidas y estándar en Packet Tracer</b><span>ACL extendida con nombre, números de secuencia, wildcards y una ACL estándar para proteger el acceso remoto.</span></a></li>
+</ul>
+</section>
+<section id="linux" aria-labelledby="h-linux">
+<h2 id="h-linux">Linux para seguridad <small>5 prácticas</small></h2>
+<p>Practicas en tu propia máquina virtual los comandos que usa un analista para leer logs.</p>
+<ul>
+<li><a href="linux-terminal/"><b>Práctica 5. Terminal de Linux: navegación, grep y tuberías</b><span>Navegas por el sistema, lees logs con cat, head, tail y less, filtras con grep y reconstruyes un ataque de fuerza bruta con tuberías.</span></a></li>
+<li><a href="linux-permisos/"><b>Práctica 6. Linux: usuarios, grupos y permisos</b><span>Lees y cambias permisos con chmod y chown, compartes con grupos, limitas sudo a un solo comando y auditas errores típicos.</span></a></li>
+<li><a href="linux-procesos-red/"><b>Práctica 7. Linux: procesos y red con ps, top, ss y netstat</b><span>Investigas qué se ejecuta y qué escucha en tu VM, lees PID, PPID y puertos, y localizas un proceso que se hace pasar por otro.</span></a></li>
+<li><a href="linux-logs/"><b>Práctica 8. Linux: logs, journalctl y auth.log</b><span>Lees logs reales y de ejemplo, buscas inicios de sesión fallidos, descubres una contraseña adivinada y reconstruyes el ataque completo.</span></a></li>
+<li><a href="linux-endurecer/"><b>Práctica 9. Linux: endurecer una VM con ufw, SSH con clave y menos servicios</b><span>Mides tu VM antes y después con ss y Nmap, activas ufw, entras por SSH solo con clave ed25519 y desactivas los servicios que sobran.</span></a></li>
+</ul>
+</section>
+
+<section id="trafico" aria-labelledby="h-trafico">
+<h2 id="h-trafico">Análisis de tráfico con Wireshark <small>1 práctica</small></h2>
+<p>Capturas tráfico real en tu propio laboratorio y aprendes a leer lo que viaja por la red.</p>
+<ul>
+<li><a href="wireshark-trafico/"><b>Práctica 10. Wireshark: leer tráfico de red</b><span>Montas un laboratorio propio y analizas ARP, DNS, HTTP y FTP en claro, comparas con SSH cifrado y reconoces un escaneo de puertos de Nmap.</span></a></li>
+</ul>
+</section>
+
+<section id="cripto" aria-labelledby="h-cripto">
+<h2 id="h-cripto">Criptografía e integridad <small>1 práctica</small></h2>
+<p>Calculas y verificas huellas en tu propia VM para entender cómo se detecta una alteración.</p>
+<ul>
+<li><a href="hashes-integridad/"><b>Práctica 11. Hashes e integridad de ficheros</b><span>Calculas y verificas hashes con sha256sum y md5sum, detectas un fichero manipulado, ves por qué las contraseñas llevan sal y distingues integridad de autenticidad.</span></a></li>
+</ul>
+</section>
+
+<!-- Para una práctica nueva: copia un li dentro de su categoría. Para una categoría nueva: copia un bloque section y añade su enlace en el nav. Actualiza los contadores. -->
+</main>
+</body>
+</html>
