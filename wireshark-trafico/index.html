@@ -36,11 +36,13 @@ label.chk{display:block;margin-top:10px;font:.92rem system-ui,sans-serif;cursor:
 pre{background:var(--code);padding:12px;overflow-x:auto;font:.84rem/1.5 Consolas,Menlo,monospace;margin:10px 0;border:1px solid var(--line)}
 .cs{width:100%;border-collapse:collapse;font:.88rem system-ui,sans-serif;margin:10px 0}.cs td,.cs th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.cs td:first-child{font-family:Consolas,Menlo,monospace}
 .tw{overflow-x:auto}
+.volver{margin:0 0 12px;font:.92rem system-ui,sans-serif}.volver a{color:var(--acc);text-decoration:none}.volver a:hover,.volver a:focus-visible{text-decoration:underline}
 </style>
 </head>
 <body>
 <main>
-<h1>Práctica 10. Wireshark: leer tráfico de red (ARP, DNS, HTTP, FTP y escaneo de puertos)</h1>
+<p class="volver"><a href="../">← Todas las prácticas</a></p>
+<h1>Práctica 10. Wireshark: leer tráfico de red</h1>
 <p class="mute">Wireshark es un analizador de protocolos: captura los paquetes que pasan por una interfaz y los descompone campo a campo. Montarás un laboratorio mínimo, generarás tú mismo cada tipo de tráfico y aprenderás a leerlo como un analista: qué se ve en claro, qué indica un ataque y cómo reconocer un escaneo de puertos.</p>
 
 <div class="note"><b>Antes de empezar.</b> Esta práctica es independiente: todo lo que necesitas se instala aquí. Solo intervienen <b>dos equipos</b>: tu PC normal (el <b>anfitrión</b>, donde corre VirtualBox y donde instalarás y usarás Wireshark y Nmap) y <b>una sola máquina virtual</b> (la <b>VM</b>, que hace de servidor: ahí instalarás Apache, FTP y SSH). No hacen falta dos VM. Requisitos: tu PC con permisos de administrador, VirtualBox y una VM <b>Ubuntu o Debian</b> propia, por ejemplo la de Cisco. Todo el tráfico ocurre <b>solo entre tus máquinas</b>: captura y escanea únicamente tu VM, <b>nunca</b> redes o equipos ajenos, y no captures tráfico de otras personas. Usa contraseñas de usar y tirar: el tráfico en claro que vas a capturar las muestra. Los ficheros de captura contienen datos sensibles: no los compartas. Algunos nombres de interfaz y pantallas de Wireshark cambian según el sistema y la versión; donde no puedo asegurarlo lo marco como <b>orientativo</b>. Escribe los comandos a mano. Sustituye <code>IP_VM</code> y <code>CLAVE_PRUEBA</code> por tus valores.</div>

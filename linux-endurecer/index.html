@@ -36,11 +36,13 @@ label.chk{display:block;margin-top:10px;font:.92rem system-ui,sans-serif;cursor:
 pre{background:var(--code);padding:12px;overflow-x:auto;font:.84rem/1.5 Consolas,Menlo,monospace;margin:10px 0;border:1px solid var(--line)}
 .cs{width:100%;border-collapse:collapse;font:.88rem system-ui,sans-serif;margin:10px 0}.cs td,.cs th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.cs td:first-child{font-family:Consolas,Menlo,monospace}
 .tw{overflow-x:auto}
+.volver{margin:0 0 12px;font:.92rem system-ui,sans-serif}.volver a{color:var(--acc);text-decoration:none}.volver a:hover,.volver a:focus-visible{text-decoration:underline}
 </style>
 </head>
 <body>
 <main>
-<h1>Práctica 9. Linux: endurecer una VM (ufw, SSH con clave y servicios que sobran)</h1>
+<p class="volver"><a href="../">← Todas las prácticas</a></p>
+<h1>Práctica 9. Linux: endurecer una VM con ufw, SSH con clave y menos servicios</h1>
 <p class="mute">Endurecer (hardening) es reducir la superficie de ataque de un sistema: cerrar lo que no se usa y proteger lo que sí. Medirás tu VM antes, aplicarás tres medidas (cortafuegos, SSH con clave y menos servicios) y volverás a medir para comprobar el efecto.</p>
 
 <div class="note"><b>Antes de empezar.</b> Todo se hace <b>solo en tus propias máquinas virtuales</b> de VirtualBox: una VM Ubuntu (22.04 o superior) o Debian (12 o superior) a la que llamaremos <b>la VM</b>, y otra VM (por ejemplo Kali, o una segunda Ubuntu) desde la que la escaneas y te conectas, a la que llamaremos <b>el cliente</b>. Nunca escanees redes ajenas. Haz una <b>instantánea</b> de la VM antes de tocar nada: es tu salvavidas si te quedas sin acceso. Algunos nombres (<code>ssh</code> o <code>sshd</code>, <code>cups</code>, <code>avahi-daemon</code>) y las salidas exactas varían según tu versión; donde no he podido comprobar un dato lo marco como <b>orientativo</b>. Escribe los comandos a mano. Sustituye <code>TU_USUARIO</code> y <code>IP_VM</code> por tus valores. Esta práctica es independiente: no necesita ninguna otra. Parte de dos VM limpias (restauradas desde «base-limpia») y todo lo que necesita se instala en la Parte 0.</div>
