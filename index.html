@@ -3,57 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prácticas de ciberseguridad</title>
+<title>Práctica 5: terminal de Linux, grep y tuberías</title>
 <style>
-:root{--bg:#f4f1ec;--panel:#fffdf9;--ink:#1d2328;--mute:#5d666e;--line:#d9d3c8;--acc:#0d6b66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;color-scheme:dark}}
-html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#f4f1ec;--panel:#fffdf9;--ink:#1d2328;--mute:#5d666e;--line:#d9d3c8;--acc:#0d6b66;--ok:#1b6e3a;--code:#ebe6dc;--hi:#fff1c2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style",serif}
-main{max-width:800px;margin:0 auto;padding:28px 16px 60px}
-h1{font-size:1.8rem;line-height:1.2;margin:0 0 8px}
+main{max-width:800px;margin:0 auto;padding:22px 16px 70px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.3rem;margin:34px 0 6px}
+h3{font-size:1.05rem;margin:0 0 6px;font-family:system-ui,sans-serif}
+p{margin:0 0 10px}
 .mute{color:var(--mute)}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;font:.92rem system-ui,sans-serif}
-nav a{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;text-decoration:none}
-nav a:hover,nav a:focus-visible{border-color:var(--acc);outline:2px solid var(--acc)}
-section{margin-top:34px}
-h2{font:700 1.2rem system-ui,sans-serif;margin:0 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-h2 small{font-weight:400;font-size:.85rem;color:var(--mute)}
-section>p{margin:0 0 12px;color:var(--mute);font-size:.95rem}
-ul{list-style:none;padding:0;margin:0}
-li a{display:block;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--acc);padding:14px 16px;margin:10px 0;text-decoration:none;color:var(--ink)}
-li a:hover,li a:focus-visible{border-color:var(--acc);outline:2px solid var(--acc)}
-li b{display:block;font-family:system-ui,sans-serif}
-li span{color:var(--mute);font-size:.95rem}
+code{font-family:Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px}
+.note{background:var(--hi);padding:10px 14px;margin:14px 0;font-size:.95rem}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;display:flex;gap:12px;align-items:center;font:.9rem system-ui,sans-serif;border-bottom:1px solid var(--line)}
+.prog{flex:1;height:8px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.btn{display:inline-block;background:var(--acc);color:var(--bg);padding:8px 14px;text-decoration:none;font:600 .92rem system-ui,sans-serif;border:0;cursor:pointer}
+.btn:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #d99a00;outline-offset:2px}
+.step{background:var(--panel);border:1px solid var(--line);padding:16px;margin:14px 0}
+.step.done{border-left:5px solid var(--ok)}
+.why{color:var(--mute);font-size:.95rem}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+.q{border-left:3px solid var(--acc);padding-left:12px;margin:12px 0;font-weight:600}
+textarea{width:100%;min-height:64px;padding:8px;background:var(--code);color:var(--ink);border:1px solid var(--line);font:.92rem Consolas,Menlo,monospace}
+details{margin:8px 0}summary{cursor:pointer;color:var(--acc);font:600 .92rem system-ui,sans-serif}
+details div{padding:8px 0 0;font-size:.95rem}
+label.chk{display:block;margin-top:10px;font:.92rem system-ui,sans-serif;cursor:pointer}
+.tpl{white-space:pre-wrap}
+pre{background:var(--code);padding:12px;overflow-x:auto;font:.84rem/1.5 Consolas,Menlo,monospace;margin:10px 0;border:1px solid var(--line)}
+.cs{width:100%;border-collapse:collapse;font:.88rem system-ui,sans-serif;margin:10px 0}.cs td,.cs th{border:1px solid var(--line);padding:6px 8px;text-align:left}.cs td:first-child{font-family:Consolas,Menlo,monospace}
+.tw{overflow-x:auto}
 </style>
 </head>
 <body>
 <main>
-<h1>Prácticas de ciberseguridad</h1>
-<p class="mute">Prácticas guiadas paso a paso, ordenadas por categoría. Elige una para empezar.</p>
-<nav aria-label="Categorías">
-<a href="#malware">Análisis de malware (3)</a>
-<a href="#redes">Seguridad de redes (1)</a>
-</nav>
+<h1>Práctica 5. Terminal de Linux: navegación, grep y tuberías</h1>
+<p class="mute">Aprendes los comandos que más usa un analista de seguridad para leer logs. Trabajas en tu propia máquina virtual con un log de ejemplo que creas tú mismo, así que no dependes de ninguna web externa.</p>
 
-<section id="malware" aria-labelledby="h-malware">
-<h2 id="h-malware">Análisis de malware con ANY.RUN <small>3 prácticas</small></h2>
-<p>Lees informes públicos de un sandbox real y aprendes a interpretar procesos, red, persistencia e indicadores.</p>
-<ul>
-<li><a href="anyrun-malware/"><b>Práctica 1. Análisis dinámico de malware con ANY.RUN</b><span>Tres informes públicos reales: macros de Word, PowerShell, Emotet, IOC y MITRE ATT&amp;CK.</span></a></li>
-<li><a href="ransomware-anyrun/"><b>Práctica 2. Ransomware en ANY.RUN</b><span>Cuatro informes públicos reales: Babuk, MrDec, comandos anti-recuperación (vssadmin y bcdedit) y un contraste.</span></a></li>
-<li><a href="infostealer-anyrun/"><b>Práctica 3. Infostealers en ANY.RUN</b><span>Cinco informes públicos reales de Agent Tesla: robo de credenciales, exfiltración por FTP y procesos anfitrión legítimos.</span></a></li>
-</ul>
-</section>
+<div class="note"><b>Antes de empezar.</b> Necesitas una terminal de Linux: una VM Ubuntu o Debian en VirtualBox (lo ideal) o WSL en Windows. Todo se hace dentro de una carpeta nueva llamada <code>practica-l1</code>, así que no tocas nada del sistema. Las IP del ejemplo (203.0.113.x y 198.51.100.x) son direcciones reservadas para documentación: no pertenecen a nadie. Escribe los comandos a mano al menos las primeras veces; copiar y pegar enseña mucho menos. Pulsa <b>Tab</b> para autocompletar y la flecha <b>arriba</b> para repetir comandos. La salida de <code>ls -l</code> variará según tu usuario y fechas: eso es normal. Cuando pongo NOMBRE, sustitúyelo por el tuyo.</div>
 
-<section id="redes" aria-labelledby="h-redes">
-<h2 id="h-redes">Seguridad de redes con Cisco Packet Tracer <small>1 práctica</small></h2>
-<p>Configuras y compruebas dispositivos en tu propio Packet Tracer.</p>
-<ul>
-<li><a href="acls-packet-tracer/"><b>Práctica 4. ACLs extendidas y estándar en Packet Tracer</b><span>ACL extendida con nombre, números de secuencia, wildcards y una ACL estándar para proteger el acceso remoto.</span></a></li>
-</ul>
-</section>
-<!-- Para una práctica nueva: copia un li dentro de su categoría. Para una categoría nueva: copia un bloque section y añade su enlace en el nav. Actualiza los contadores. -->
+<div class="bar"><span id="sc">0 / 0 pasos</span><div class="prog"><i id="pb"></i></div></div>
+<div id="root"></div>
+
+<h2>Chuleta de comandos</h2>
+<div class="tw"><table class="cs"><tr><th>Comando</th><th>Para qué sirve</th></tr>
+<tr><td>pwd / ls -la / cd</td><td>Dónde estoy, qué hay (con ocultos) y moverme</td></tr>
+<tr><td>mkdir / cp / mv</td><td>Crear carpeta, copiar y mover o renombrar</td></tr>
+<tr><td>cat / head / tail / wc -l</td><td>Ver todo, el principio, el final y contar líneas</td></tr>
+<tr><td>less</td><td>Leer ficheros largos (q sale, /texto busca)</td></tr>
+<tr><td>grep -c -n -i -v -E</td><td>Contar, numerar, ignorar mayúsculas, invertir y alternativas</td></tr>
+<tr><td>| sort uniq -c</td><td>Encadenar comandos y contar repeticiones</td></tr>
+<tr><td>&gt; y &gt;&gt;</td><td>Guardar la salida (sobrescribe o añade)</td></tr>
+</table></div>
+
+<h2>Plantilla: mini informe del incidente</h2>
+<p class="mute">Rellénala en la Parte 5 con lo que has descubierto.</p>
+<textarea id="tpl" class="tpl" style="min-height:230px" aria-label="Plantilla de informe">Fichero analizado y fecha:
+IP sospechosa y nº de intentos:
+Cuentas atacadas:
+¿Hubo acceso con éxito desde esa IP? (comando usado):
+Otro evento a investigar:
+Comandos que usé:
+Acción recomendada:</textarea>
 </main>
+
+<script>
+var P=[
+{t:`Parte 0. Preparar el laboratorio`,intro:`<p>Abre la terminal y crea la carpeta de trabajo con un log de ejemplo de 13 líneas, parecido a un registro real de SSH. Copia el bloque entero y pégalo (aquí sí vale copiar y pegar):</p><pre>mkdir -p ~/practica-l1 &amp;&amp; cd ~/practica-l1
+cat &gt; servidor.log &lt;&lt; 'EOF'
+Dec  3 08:01:12 srv sshd[812]: Accepted password for ana from 192.168.1.10 port 51022 ssh2
+Dec  3 08:03:40 srv sshd[825]: Failed password for root from 203.0.113.45 port 40122 ssh2
+Dec  3 08:03:43 srv sshd[825]: Failed password for root from 203.0.113.45 port 40122 ssh2
+Dec  3 08:03:47 srv sshd[825]: Failed password for root from 203.0.113.45 port 40122 ssh2
+Dec  3 08:05:02 srv sshd[830]: Failed password for invalid user admin from 203.0.113.45 port 40377 ssh2
+Dec  3 08:05:09 srv sshd[830]: Failed password for invalid user test from 203.0.113.45 port 40377 ssh2
+Dec  3 08:10:15 srv sudo: ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/apt update
+Dec  3 08:15:00 srv CRON[901]: (root) CMD (/usr/local/bin/backup.sh)
+Dec  3 08:21:33 srv sshd[950]: Failed password for luis from 198.51.100.7 port 52311 ssh2
+Dec  3 08:22:01 srv sshd[955]: Accepted password for luis from 198.51.100.7 port 52340 ssh2
+Dec  3 08:30:20 srv sshd[970]: Failed password for root from 203.0.113.45 port 40990 ssh2
+Dec  3 08:31:02 srv sudo: luis : command not allowed ; TTY=pts/1 ; PWD=/home/luis ; USER=root ; COMMAND=/bin/cat /etc/shadow
+Dec  3 08:40:11 srv sshd[990]: Accepted password for ana from 192.168.1.10 port 51140 ssh2
+EOF</pre><p>Un log es el diario de una máquina: cada línea es un evento con fecha, equipo, programa y mensaje. Leerlos rápido es la base del análisis de host.</p>`,steps:[
+{t:`0.1 Comprobar que todo está en su sitio`,why:`Antes de analizar, confirma que tienes el fichero correcto.`,d:[`Ejecuta <code>pwd</code> y <code>ls</code>.`,`Ejecuta <code>wc -l servidor.log</code>.`],q:`¿Cuántas líneas tiene el log y qué te dice <code>pwd</code>?`,a:`13 líneas (wc -l las cuenta). pwd muestra algo como /home/NOMBRE/practica-l1, tu carpeta de trabajo. Si wc dice otro número, el bloque no se pegó entero: bórralo con <code>rm servidor.log</code> y repite el paso.`}
+]},
+
+{t:`Parte 1. Navegar por el sistema de ficheros`,intro:`<p>Todo en Linux es un fichero dentro de un árbol que empieza en <code>/</code>. Moverte con soltura es lo primero.</p>`,steps:[
+{t:`1.1 Dónde estoy y qué hay`,why:`Saber en qué carpeta estás evita errores, sobre todo al borrar.`,d:[`Ejecuta <code>pwd</code>, <code>whoami</code>, <code>ls</code>, <code>ls -l</code> y <code>ls -la</code>.`],q:`¿Qué añade <code>-l</code> y qué añade <code>-a</code>? ¿Qué tienen de especial los ficheros que empiezan por punto?`,a:`<code>-l</code> da el formato largo: permisos, propietario, tamaño y fecha. <code>-a</code> muestra también los ficheros ocultos. Los que empiezan por punto están ocultos y suelen ser configuración (en tu home, por ejemplo .bashrc). Los atacantes también los usan para esconder cosas, por eso conviene mirar siempre con ls -la.`},
+{t:`1.2 Moverse con rutas`,why:`Una ruta absoluta empieza por / y funciona desde cualquier sitio; una relativa depende de dónde estés.`,d:[`Ejecuta <code>cd ..</code>, luego <code>pwd</code>, luego <code>cd practica-l1</code>.`,`Prueba <code>cd ~</code> (tu carpeta personal) y vuelve con <code>cd ~/practica-l1</code>.`,`Prueba <code>cd -</code>, que vuelve al directorio anterior.`],q:`¿Cuál es la ruta absoluta de tu carpeta de práctica y qué significan <code>..</code> y <code>~</code>?`,a:`La que te muestra pwd, normalmente /home/NOMBRE/practica-l1. <code>..</code> es la carpeta superior y <code>~</code> es tu carpeta personal.`},
+{t:`1.3 Crear, copiar y mover`,why:`Un analista nunca trabaja sobre el original: trabaja sobre una copia.`,d:[`Ejecuta <code>mkdir evidencias</code>.`,`Copia: <code>cp servidor.log evidencias/copia.log</code>.`,`Renombra: <code>mv evidencias/copia.log evidencias/original.log</code>.`,`Comprueba con <code>ls evidencias</code>.`],q:`¿Por qué se copia el log antes de analizarlo y qué diferencia hay entre cp y mv?`,a:`Para conservar el original intacto: si un paso sale mal o hay que presentar la evidencia, no se ha modificado. cp deja el origen y crea otro fichero; mv lo traslada o lo renombra, de modo que el original ya no está donde estaba.`},
+{t:`1.4 Pedir ayuda al propio sistema`,why:`Nadie se sabe todas las opciones: saber consultarlas es la habilidad real.`,d:[`Ejecuta <code>man ls</code> y sal con la tecla <b>q</b>.`,`Ejecuta <code>ls --help</code> y busca la opción para ordenar por tamaño.`],q:`¿Cómo sales de man y qué opción ordena por tamaño?`,a:`Con q. La opción es <code>-S</code> (ls -lS). man abre el manual con el mismo visor que less, y aquí practicas sus teclas antes de usarlo con logs.`}
+]},
+
+{t:`Parte 2. Leer ficheros`,intro:`<p>Un log real puede tener millones de líneas, así que a menudo ni se muestra entero: se mira el principio, el final o solo lo que interesa.</p>`,steps:[
+{t:`2.1 cat, head, tail y wc`,why:`Con estos cuatro comandos te haces una idea del fichero en segundos.`,d:[`Ejecuta <code>cat servidor.log</code>.`,`Ejecuta <code>head -n 3 servidor.log</code> y <code>tail -n 3 servidor.log</code>.`],q:`¿Qué evento es el último del log y qué usuario y qué IP intervienen?`,a:`La última línea (08:40:11) es un Accepted password: el usuario ana inicia sesión por SSH desde 192.168.1.10, una IP de red privada. tail muestra el final, y es lo primero que se mira cuando algo acaba de pasar.`},
+{t:`2.2 less: leer sin perderse`,why:`less deja moverse y buscar sin llenar la pantalla.`,d:[`Ejecuta <code>less servidor.log</code>.`,`Pulsa espacio para avanzar y <b>b</b> para retroceder.`,`Escribe <code>/Failed</code> y Enter para buscar; <b>n</b> salta a la siguiente coincidencia y <b>N</b> a la anterior.`,`Sal con <b>q</b>.`],q:`Resume las teclas de less: avanzar, buscar, siguiente coincidencia y salir.`,a:`Espacio avanza, b retrocede, /texto busca hacia delante (con ? se busca hacia atrás), n repite en el mismo sentido, N en el contrario y q sale. Son las mismas que usa man.`}
+]},
+
+{t:`Parte 3. Filtrar con grep`,intro:`<p><code>grep</code> muestra solo las líneas que contienen un patrón. Es probablemente el comando más usado al analizar logs.</p>`,steps:[
+{t:`3.1 Buscar y contar`,why:`Contar fallos es el primer paso para detectar un ataque de fuerza bruta.`,d:[`Ejecuta <code>grep Failed servidor.log</code>.`,`Ejecuta <code>grep -c Failed servidor.log</code>.`],q:`¿Cuántos intentos fallidos hay?`,a:`7. La opción -c cuenta líneas que coinciden, no las muestra.`},
+{t:`3.2 Números de línea y mayúsculas`,why:`Saber en qué línea está algo te permite volver a ella.`,d:[`Ejecuta <code>grep -n Accepted servidor.log</code>.`,`Ejecuta <code>grep -i accepted servidor.log</code> y compara con <code>grep accepted servidor.log</code>.`],q:`¿En qué líneas aparece Accepted y qué hace -i?`,a:`En la 1, la 10 y la 13. -i ignora mayúsculas y minúsculas: sin él, grep accepted (en minúscula) no encuentra nada.`},
+{t:`3.3 Invertir con -v`,why:`A veces es más fácil quitar lo que no interesa.`,d:[`Ejecuta <code>grep -v sshd servidor.log</code>.`],q:`¿Qué líneas quedan y qué programas las generan?`,a:`Quedan 3: dos de sudo (ana y luis) y una de CRON. -v muestra las líneas que NO contienen el patrón.`},
+{t:`3.4 Varias alternativas con -E`,why:`Con expresiones extendidas buscas A o B en una sola pasada.`,d:[`Ejecuta <code>grep -E "Failed|Accepted" servidor.log</code>.`,`Añade <code>-c</code> para contar.`],q:`¿Cuántas líneas hay con Failed o Accepted y por qué no es 13?`,a:`10 (7 Failed + 3 Accepted). Las otras 3 son sudo y CRON, que no son inicios de sesión SSH.`},
+{t:`3.5 Buscar una IP`,why:`Pivotar por una IP es el gesto básico de una investigación.`,d:[`Ejecuta <code>grep -c 203.0.113.45 servidor.log</code>.`,`Ejecuta ahora <code>grep -cF 203.0.113.45 servidor.log</code>.`],q:`¿Cuántas líneas mencionan esa IP y para qué sirve -F?`,a:`6. -F busca el texto literal. Sin él, cada punto se interpreta como comodín (cualquier carácter), así que una IP podría coincidir con otras parecidas. Aquí dan lo mismo, pero con logs reales conviene usar -F.`}
+]},
+
+{t:`Parte 4. Tuberías y redirecciones`,intro:`<p>La tubería <code>|</code> pasa la salida de un comando como entrada del siguiente. Encadenando piezas pequeñas se resuelven preguntas grandes.</p>`,steps:[
+{t:`4.1 Tu primera tubería`,why:`Es la idea central de la línea de comandos.`,d:[`Ejecuta <code>grep Failed servidor.log | wc -l</code>.`,`Ejecuta <code>grep Failed servidor.log | head -n 2</code>.`],q:`Con tus palabras, ¿qué hace el símbolo | y qué resultado das?`,a:`Toma lo que imprime el primer comando y se lo da al segundo. El primero da 7, igual que grep -c, y el segundo muestra solo las 2 primeras líneas de fallos. Se hace con wc para contar y con head para recortar.`},
+{t:`4.2 Ranking de IP atacantes`,why:`Esto es un análisis real: quién intenta más veces entrar.`,d:[`Ejecuta: <code>grep Failed servidor.log | grep -oE "[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+" | sort | uniq -c | sort -rn</code>.`,`Ejecútalo por partes, añadiendo una pieza cada vez, para ver qué hace cada una.`],q:`¿Qué IP es sospechosa y cuántos fallos tiene? Explica qué hace cada pieza.`,a:`203.0.113.45 con 6 fallos; 198.51.100.7 con 1. Piezas: grep Failed filtra los fallos; grep -oE extrae solo la IP (-o muestra únicamente la parte que coincide); sort ordena, necesario para que uniq agrupe; uniq -c cuenta repeticiones; sort -rn ordena por número de mayor a menor.`},
+{t:`4.3 Qué cuentas atacan`,why:`Los nombres de usuario probados revelan cómo trabaja el atacante.`,d:[`Ejecuta: <code>grep Failed servidor.log | grep -oE "for (invalid user )?[a-z]+" | sort | uniq -c | sort -rn</code>.`],q:`¿Qué cuentas aparecen y qué significa invalid user?`,a:`for root con 4 fallos, y con 1 cada una: invalid user admin, invalid user test y luis. Invalid user significa que esa cuenta no existe en el sistema. Probar root, admin y test es típico de un ataque de diccionario o fuerza bruta: el atacante adivina nombres comunes.`},
+{t:`4.4 Guardar resultados`,why:`Un análisis hay que poder documentarlo.`,d:[`Ejecuta <code>grep Failed servidor.log &gt; fallos.txt</code> y <code>wc -l fallos.txt</code>.`,`Ejecuta <code>echo "Revisado por NOMBRE" &gt;&gt; notas.txt</code> dos veces y mira <code>cat notas.txt</code>.`],q:`¿Qué diferencia hay entre &gt; y &gt;&gt;? ¿Qué riesgo tiene la primera?`,a:`&gt; crea el fichero y sobrescribe lo que hubiera; &gt;&gt; añade al final. Si usas &gt; sobre un fichero importante lo pierdes sin aviso. Por eso, como en 1.3, siempre sobre copias. wc -l fallos.txt da 7 y notas.txt tendrá dos líneas.`}
+]},
+
+{t:`Parte 5. Reto: reconstruir el incidente`,intro:`<p>Ahora tú solo. Usa lo aprendido para contar qué ocurrió en <code>servidor.log</code> y rellena la plantilla de abajo.</p>`,steps:[
+{t:`5.1 ¿Hubo intrusión?`,why:`Detectar intentos es útil; saber si tuvieron éxito es lo que decide la respuesta.`,d:[`Averigua qué IP atacó, cuántas veces y con qué cuentas.`,`Comprueba si esa IP consiguió entrar. Pista: filtra las líneas Accepted y busca la IP en ellas con otra tubería.`],q:`¿Consiguió acceso la IP sospechosa? ¿Qué comando lo demuestra?`,a:`No. <code>grep Accepted servidor.log | grep -c 203.0.113.45</code> devuelve 0: ninguna línea de acceso correcto viene de esa IP. Hubo 6 intentos, contra root, admin y test, ninguno con éxito.`},
+{t:`5.2 El evento que no encaja`,why:`En seguridad, lo importante a veces no es el ataque ruidoso.`,d:[`Ejecuta <code>grep sudo servidor.log</code> y lee las dos líneas.`,`Mira también las líneas de luis: <code>grep luis servidor.log</code>.`],q:`¿Qué hay de sospechoso en la actividad de luis?`,a:`Un usuario intentó leer /etc/shadow con sudo y el sistema lo denegó (command not allowed). Ese fichero guarda los hashes de las contraseñas, así que no hay motivo normal para leerlo. Además, luis falló un inicio de sesión y acertó 28 segundos después desde la misma IP: puede ser un despiste, pero debería investigarse. No es prueba de ataque, es un caso que escalar.`},
+{t:`5.3 Escribir tu informe`,why:`Una conclusión sin comandos que la respalden no sirve a nadie.`,d:[`Rellena la plantilla del final de la página con tus hallazgos y los comandos que usaste.`],q:`Resume el incidente en 3 líneas y propón una acción.`,a:`Ejemplo: La IP 203.0.113.45 hizo 6 intentos fallidos contra root, admin y test en 08:03-08:30, sin éxito. Un usuario (luis) intentó leer /etc/shadow con sudo y fue denegado. Acción: bloquear la IP en el firewall, desactivar el acceso SSH de root y revisar la actividad de luis.`}
+]}
+];
+var done={},total=0,root=document.getElementById("root");
+function sv(k,v){try{localStorage.setItem("p5:"+k,v)}catch(e){}}
+function ld(k){try{return localStorage.getItem("p5:"+k)||""}catch(e){return ""}}
+P.forEach(function(p,pi){
+ var h="<h2>"+p.t+"</h2><div>"+p.intro+"</div>";
+ p.steps.forEach(function(s,si){total++;var k=pi+"-"+si;
+  h+='<div class="step" id="s'+k+'"><h3>'+s.t+'</h3><p class="why">'+s.why+'</p><ol>'+s.d.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ol><div class="q">'+s.q+'</div><textarea data-k="'+k+'" aria-label="Tu respuesta" placeholder="Escribe aquí tu respuesta"></textarea><details><summary>Comprobar mi respuesta (escribe antes la tuya)</summary><div>'+s.a+'</div></details><label class="chk"><input type="checkbox" data-c="'+k+'"> Paso completado</label></div>'});
+ var d=document.createElement("div");d.innerHTML=h;root.appendChild(d)});
+function upd(){var n=Object.keys(done).length;document.getElementById("sc").textContent=n+" / "+total+" pasos";document.getElementById("pb").style.width=(n/total*100)+"%"}
+[].forEach.call(document.querySelectorAll("textarea[data-k]"),function(t){t.value=ld("t"+t.dataset.k);t.oninput=function(){sv("t"+t.dataset.k,t.value)}});
+[].forEach.call(document.querySelectorAll("input[data-c]"),function(c){var k=c.dataset.c;
+ function ap(){document.getElementById("s"+k).classList.toggle("done",c.checked);if(c.checked)done[k]=1;else delete done[k];upd()}
+ c.checked=ld("c"+k)==="1";ap();c.onchange=function(){sv("c"+k,c.checked?"1":"0");ap()}});
+var tp=document.getElementById("tpl");var s0=ld("tpl");if(s0)tp.value=s0;tp.oninput=function(){sv("tpl",tp.value)};
+upd();
+</script>
 </body>
 </html>
