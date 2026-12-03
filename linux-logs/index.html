@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Práctica 8: Linux, logs, journalctl y auth.log</title>
+<style>
+:root{--bg:#f4f1ec;--panel:#fffdf9;--ink:#1d2328;--mute:#5d666e;--line:#d9d3c8;--acc:#0d6b66;--ok:#1b6e3a;--code:#ebe6dc;--hi:#fff1c2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181b;--panel:#1c2226;--ink:#e8ecee;--mute:#9aa6ad;--line:#2f3a40;--acc:#5fd3c8;--ok:#7ddc9b;--code:#0f1315;--hi:#3a3516;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:800px;margin:0 auto;padding:22px 16px 70px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.3rem;margin:34px 0 6px}
+h3{font-size:1.05rem;margin:0 0 6px;font-family:system-ui,sans-serif}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+code{font-family:Consolas,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px}
+.note{background:var(--hi);padding:10px 14px;margin:14px 0;font-size:.95rem}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;display:flex;gap:12px;align-items:center;font:.9rem system-ui,sans-serif;border-bottom:1px solid var(--line)}
+.prog{flex:1;height:8px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.btn{display:inline-block;background:var(--acc);color:var(--bg);padding:8px 14px;text-decoration:none;font:600 .92rem system-ui,sans-serif;border:0;cursor:pointer}
+.btn:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #d99a00;outline-offset:2px}
+.step{background:var(--panel);border:1px solid var(--line);padding:16px;margin:14px 0}
+.step.done{border-left:5px solid var(--ok)}
+.why{color:var(--mute);font-size:.95rem}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+.q{border-left:3px solid var(--acc);padding-left:12px;margin:12px 0;font-weight:600}
+textarea{width:100%;min-height:64px;padding:8px;background:var(--code);color:var(--ink);border:1px solid var(--line);font:.92rem Consolas,Menlo,monospace}
+details{margin:8px 0}summary{cursor:pointer;color:var(--acc);font:600 .92rem system-ui,sans-serif}
+details div{padding:8px 0 0;font-size:.95rem}
+label.chk{display:block;margin-top:10px;font:.92rem system-ui,sans-serif;cursor:pointer}
+.tpl{white-space:pre-wrap}
+pre{background:var(--code);padding:12px;overflow-x:auto;font:.84rem/1.5 Consolas,Menlo,monospace;margin:10px 0;border:1px solid var(--line)}
+.cs{width:100%;border-collapse:collapse;font:.88rem system-ui,sans-serif;margin:10px 0}.cs td,.cs th{border:1px solid var(--line);padding:6px 8px;text-align:left}.cs td:first-child{font-family:Consolas,Menlo,monospace}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Práctica 8. Linux: logs, journalctl y auth.log</h1>
+<p class="mute">Aprendes dónde guarda Linux su historial, cómo leerlo y cómo reconstruir un ataque a partir de los inicios de sesión fallidos y correctos. Practicas con un log de ejemplo que contiene una historia completa y con los logs reales de tu propia VM.</p>
+
+<div class="note"><b>Antes de empezar.</b> Necesitas la VM Ubuntu o Debian de las prácticas anteriores (en VirtualBox). Las IP del ejemplo (203.0.113.x y 198.51.100.x) están reservadas para documentación. Los logs reales de tu VM variarán: en Ubuntu y Debian el registro de autenticación está en <code>/var/log/auth.log</code>, en Red Hat y Fedora en <code>/var/log/secure</code>, y algunas instalaciones mínimas solo tienen el <code>journal</code> de systemd; por eso los pasos con la máquina real traen alternativas. Los análisis fuertes se hacen sobre el log de ejemplo, que es igual para todos. Usa los comandos de la Práctica 5 (<code>grep</code>, tuberías, <code>sort | uniq -c</code>); aquí aparecen nuevas opciones. Escribe los comandos a mano.</div>
+
+<div class="bar"><span id="sc">0 / 0 pasos</span><div class="prog"><i id="pb"></i></div></div>
+<div id="root"></div>
+
+<h2>Chuleta de comandos</h2>
+<div class="tw"><table class="cs"><tr><th>Comando</th><th>Para qué sirve</th></tr>
+<tr><td>sudo tail -f /var/log/auth.log</td><td>Seguir un log en vivo (Ctrl+C sale)</td></tr>
+<tr><td>journalctl -u ssh -n 20</td><td>Últimas líneas de un servicio</td></tr>
+<tr><td>journalctl --since "1 hour ago"</td><td>Filtrar por tiempo</td></tr>
+<tr><td>journalctl -p err -b</td><td>Solo errores desde el arranque</td></tr>
+<tr><td>grep -A3 -B1 texto fichero</td><td>Líneas de contexto después y antes</td></tr>
+<tr><td>cut -c8-12</td><td>Quedarse con ciertos caracteres (la hora)</td></tr>
+<tr><td>zgrep / zcat</td><td>Buscar o leer logs comprimidos (.gz)</td></tr>
+<tr><td>last / sudo lastb</td><td>Inicios de sesión correctos / fallidos</td></tr>
+</table></div>
+
+<h2>Plantilla: informe del incidente</h2>
+<p class="mute">Rellénala en la Parte 6.</p>
+<textarea id="tpl" class="tpl" style="min-height:260px" aria-label="Plantilla de informe">Fichero analizado y periodo:
+Resumen (2 líneas):
+Cronología (hora, IP, usuario, evento):
+IP implicadas y su papel:
+Cuentas afectadas:
+Qué hizo el atacante tras entrar:
+Comandos que usé:
+Acciones recomendadas (en orden):</textarea>
+</main>
+
+<script>
+var P=[
+{t:`Parte 0. Preparar el laboratorio`,intro:`<p>Un <b>log</b> es el registro cronológico de lo que ocurre en un sistema; <b>syslog</b> es el formato y servicio clásico, y <b>journald</b> es el registro binario de systemd. Crea el log de ejemplo de 31 líneas, parecido a un <code>auth.log</code> real, con la historia de un ataque:</p><pre>mkdir -p /tmp/practica-l4 &amp;&amp; cd /tmp/practica-l4
+cat &gt; auth-ejemplo.log &lt;&lt; 'EOF'
+Dec  3 02:14:05 srv sshd[2101]: Invalid user admin from 203.0.113.45 port 41022
+Dec  3 02:14:07 srv sshd[2101]: Failed password for invalid user admin from 203.0.113.45 port 41022 ssh2
+Dec  3 02:14:12 srv sshd[2104]: Invalid user test from 203.0.113.45 port 41030
+Dec  3 02:14:14 srv sshd[2104]: Failed password for invalid user test from 203.0.113.45 port 41030 ssh2
+Dec  3 02:14:20 srv sshd[2107]: Invalid user oracle from 203.0.113.45 port 41041
+Dec  3 02:14:22 srv sshd[2107]: Failed password for invalid user oracle from 203.0.113.45 port 41041 ssh2
+Dec  3 02:14:30 srv sshd[2110]: Failed password for root from 203.0.113.45 port 41055 ssh2
+Dec  3 02:14:33 srv sshd[2110]: Failed password for root from 203.0.113.45 port 41055 ssh2
+Dec  3 02:14:37 srv sshd[2110]: Failed password for root from 203.0.113.45 port 41055 ssh2
+Dec  3 02:15:02 srv sshd[2113]: Failed password for root from 203.0.113.45 port 41067 ssh2
+Dec  3 02:15:06 srv sshd[2113]: Failed password for root from 203.0.113.45 port 41067 ssh2
+Dec  3 02:15:40 srv sshd[2116]: Connection closed by authenticating user root 203.0.113.45 port 41070 [preauth]
+Dec  3 08:02:11 srv sshd[2201]: Accepted publickey for ana from 192.168.1.10 port 50211 ssh2: ED25519 SHA256:EJEMPLO
+Dec  3 08:02:11 srv sshd[2201]: pam_unix(sshd:session): session opened for user ana(uid=1000) by (uid=0)
+Dec  3 08:05:30 srv sudo:      ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/apt update
+Dec  3 08:40:02 srv sshd[2201]: pam_unix(sshd:session): session closed for user ana
+Dec  3 13:21:44 srv sshd[2305]: Failed password for ana from 198.51.100.23 port 52001 ssh2
+Dec  3 13:35:10 srv sshd[2310]: Failed password for luis from 198.51.100.23 port 52044 ssh2
+Dec  3 13:50:27 srv sshd[2314]: Failed password for marta from 198.51.100.23 port 52090 ssh2
+Dec  3 14:05:03 srv sshd[2320]: Failed password for marta from 198.51.100.23 port 52133 ssh2
+Dec  3 14:20:18 srv sshd[2325]: Accepted password for marta from 198.51.100.23 port 52170 ssh2
+Dec  3 14:20:18 srv sshd[2325]: pam_unix(sshd:session): session opened for user marta(uid=1002) by (uid=0)
+Dec  3 14:21:02 srv sudo:    marta : TTY=pts/1 ; PWD=/home/marta ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+Dec  3 14:22:15 srv sudo:    marta : TTY=pts/1 ; PWD=/home/marta ; USER=root ; COMMAND=/usr/sbin/useradd -m soporte
+Dec  3 14:22:15 srv useradd[2340]: new user: name=soporte, UID=1003, GID=1003, home=/home/soporte, shell=/bin/sh
+Dec  3 14:22:50 srv sudo:    marta : TTY=pts/1 ; PWD=/home/marta ; USER=root ; COMMAND=/usr/bin/passwd soporte
+Dec  3 14:23:40 srv sudo:    marta : TTY=pts/1 ; PWD=/home/marta ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo soporte
+Dec  3 14:25:09 srv sshd[2325]: pam_unix(sshd:session): session closed for user marta
+Dec  3 18:30:45 srv sshd[2410]: Accepted password for soporte from 198.51.100.23 port 52300 ssh2
+Dec  3 18:30:45 srv sshd[2410]: pam_unix(sshd:session): session opened for user soporte(uid=1003) by (uid=0)
+Dec  3 18:31:20 srv sudo:  soporte : TTY=pts/0 ; PWD=/home/soporte ; USER=root ; COMMAND=/bin/bash
+EOF</pre><p>No te adelanto qué ocurre en él: lo vas a descubrir tú.</p>`,steps:[
+{t:`0.1 Comprobar el fichero`,why:`Un log incompleto lleva a conclusiones falsas.`,d:[`Ejecuta <code>wc -l auth-ejemplo.log</code> y <code>head -n 2 auth-ejemplo.log</code>.`],q:`¿Cuántas líneas tiene y qué hora tiene la primera?`,a:`31 líneas; la primera es de las 02:14:05. Si wc da otro número, el bloque no se pegó entero: borra el fichero y repite.`}
+]},
+
+{t:`Parte 1. Los logs reales de tu VM`,intro:`<p>Antes del ejemplo, un vistazo al sistema real. Algunos comandos necesitan <code>sudo</code> y el resultado dependerá de tu distribución.</p>`,steps:[
+{t:`1.1 La carpeta /var/log`,why:`Saber dónde mirar ahorra horas en una investigación.`,d:[`Ejecuta <code>ls -l /var/log</code>.`,`Localiza, si existen, <code>auth.log</code>, <code>syslog</code>, <code>kern.log</code>, <code>dpkg.log</code> y las carpetas <code>apt</code> y <code>journal</code>.`],q:`¿Qué guarda cada uno y qué ficheros no encuentras en tu máquina?`,a:`auth.log: autenticación (inicios de sesión, sudo, cambios de usuarios). syslog: mensajes generales del sistema. kern.log: mensajes del kernel. dpkg.log y apt/: instalaciones y actualizaciones de paquetes. journal/: el registro binario de systemd. En Red Hat el equivalente de auth.log es /var/log/secure, y en instalaciones mínimas puede faltar syslog o auth.log (todo está en el journal). Anota cuáles tienes.`},
+{t:`1.2 Quién puede leerlos`,why:`Los logs contienen datos sensibles y deben protegerse contra lectura y manipulación.`,d:[`Ejecuta <code>ls -l /var/log/auth.log</code> (o <code>/var/log/secure</code>) y <code>groups</code>.`],q:`¿Quién es el dueño, qué grupo lo lee y por qué conviene que no sea de lectura pública?`,a:`En Ubuntu suele ser -rw-r----- con dueño syslog y grupo adm: solo root y los miembros de adm lo leen (el primer usuario creado suele estar en adm; si no lo estás, usa sudo). Un log legible por todos filtra nombres de usuario, IP, comandos y rutas, y uno escribible por otros permitiría a un atacante borrar sus huellas. Es el mínimo privilegio de la Práctica 6 aplicado a los registros.`},
+{t:`1.3 journalctl`,why:`En sistemas con systemd muchos eventos solo están en el journal.`,d:[`Ejecuta <code>journalctl -n 10</code> (si dice que no tienes permisos, usa <code>sudo</code>).`,`Prueba <code>journalctl -b -p err</code> y <code>journalctl --since "1 hour ago" | wc -l</code>.`,`Si tienes SSH instalado: <code>journalctl -u ssh -n 5</code> (en Red Hat el servicio se llama sshd).`],q:`¿Qué hace cada filtro y en qué se diferencia el journal de los ficheros de /var/log?`,a:`-n limita a las últimas líneas; -b a lo ocurrido desde el arranque; -p err muestra solo errores o peores (los niveles van de 0 emerg a 7 debug); --since filtra por tiempo; -u filtra por servicio. El journal es binario y estructurado (permite filtrar por campos), mientras que los ficheros son texto que lees con grep. Para pasar su salida a grep o guardarla basta una tubería o una redirección (<code>journalctl -u ssh | grep Failed</code>); si quieres verla entera en pantalla, añade <code>--no-pager</code>.`},
+{t:`1.4 Genera tu propio evento y encuéntralo`,why:`Es la mejor forma de entender cómo se registra algo: provocarlo.`,d:[`Ejecuta <code>logger -t PRACTICA-L4 "hola desde la practica"</code>.`,`Búscalo: <code>journalctl -t PRACTICA-L4 -n 3</code> o, si existe syslog, <code>sudo grep PRACTICA-L4 /var/log/syslog</code>.`,`Ejecuta <code>sudo whoami</code> y busca esa línea con <code>sudo grep "COMMAND=/usr/bin/whoami" /var/log/auth.log | tail -n 2</code> (o <code>sudo journalctl _COMM=sudo -n 3</code>).`],q:`¿Dónde apareció cada evento y qué datos guarda la línea de sudo?`,a:`El mensaje de logger aparece en el journal y, si hay rsyslog, también en syslog. La línea de sudo guarda quién lo ejecutó, desde qué terminal (TTY), en qué carpeta (PWD), como qué usuario (USER) y el comando completo (COMMAND). Es la misma estructura de las líneas sudo del log de ejemplo.`}
+]},
+
+{t:`Parte 2. Leer un log de autenticación`,intro:`<p>Ahora, el log de ejemplo. Una línea de syslog siempre sigue el mismo patrón y conviene reconocerlo de un vistazo.</p>`,steps:[
+{t:`2.1 Anatomía de una línea`,why:`Si no sabes dividir una línea, no puedes filtrarla.`,d:[`Ejecuta <code>sed -n 7p auth-ejemplo.log</code> para ver solo la línea 7.`],q:`Separa en campos: fecha y hora, equipo, programa y PID, y mensaje. ¿Qué indica?`,a:`Dec  3 02:14:30 (fecha y hora, sin año), srv (nombre del equipo), sshd[2110] (programa y su PID) y el mensaje: Failed password for root from 203.0.113.45 port 41055 ssh2. Dice que el servicio SSH rechazó una contraseña para la cuenta root, desde esa IP y ese puerto de origen. Fíjate en que no incluye el año ni la zona horaria: hay que tenerlo en cuenta al correlacionar logs.`},
+{t:`2.2 Tipos de mensaje`,why:`Un analista reconoce los pocos mensajes que importan entre miles.`,d:[`Ejecuta <code>grep -oE "Invalid user|Failed password|Accepted (password|publickey)|session opened|session closed" auth-ejemplo.log | sort | uniq -c | sort -rn</code>.`],q:`¿Qué cuenta cada mensaje? ¿Qué te llama la atención?`,a:`Failed password 12; Invalid user 3 y session opened 3 (el orden en empates puede variar); session closed 2; Accepted password 2 y Accepted publickey 1. Invalid user significa que la cuenta no existe; Failed password, una contraseña incorrecta; Accepted, un acceso correcto; session opened/closed, el inicio y fin de la sesión. Llama la atención que hay 3 sesiones abiertas y solo 2 cerradas: una sesión sigue abierta al terminar el log.`}
+]},
+
+{t:`Parte 3. Buscando fuerza bruta`,intro:`<p>Ahora aplicas lo aprendido para ver quién ataca y cómo.</p>`,steps:[
+{t:`3.1 Cuántos fallos y de quién`,why:`El primer dato de un ataque es el volumen y el origen.`,d:[`Ejecuta <code>grep -c "Failed password" auth-ejemplo.log</code>.`,`Ejecuta <code>grep "Failed password" auth-ejemplo.log | grep -oE "[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+" | sort | uniq -c | sort -rn</code>.`],q:`¿Cuántos fallos hay y qué IP aparece cuántas veces?`,a:`12 fallos en total: 203.0.113.45 con 8 y 198.51.100.23 con 4. Hay dos orígenes distintos, y es pronto para decir cuál es más peligroso.`},
+{t:`3.2 Qué cuentas se prueban`,why:`Las cuentas atacadas revelan el método.`,d:[`Ejecuta <code>grep "Failed password" auth-ejemplo.log | grep -oE "for (invalid user )?[a-z]+" | sort | uniq -c | sort -rn</code>.`],q:`¿Qué cuentas se atacan y qué diferencia hay entre las de cada IP?`,a:`for root 5; marta 2; y con 1 cada una: invalid user admin, invalid user test, invalid user oracle, ana y luis. La IP 203.0.113.45 prueba nombres genéricos (admin, test, oracle) y root: no sabe qué cuentas existen y adivina. La IP 198.51.100.23 prueba cuentas reales (ana, luis, marta): conoce los usuarios del sistema. Pista en el propio log: si la cuenta no existe, el mensaje dice «invalid user»; si existe (ana, luis, marta), no lo dice.`},
+{t:`3.3 El ritmo del ataque`,why:`La velocidad distingue un ataque ruidoso de uno discreto.`,d:[`Ejecuta <code>grep "Failed password" auth-ejemplo.log | cut -c8-12 | sort | uniq -c</code>.`],q:`¿Cuántos fallos hay por minuto y qué diferencia de estrategia ves entre las dos IP?`,a:`Hay 6 fallos a las 02:14 y 2 a las 02:15 (todos de 203.0.113.45) y luego 1 fallo a las 13:21, 13:35, 13:50 y 14:05 (de 198.51.100.23). La primera es fuerza bruta rápida y ruidosa: salta a la vista. La segunda es lenta y espaciada («low and slow»), un intento cada 15 minutos para quedar por debajo de los umbrales de alerta. Por eso las reglas necesitan ventanas de tiempo largas.`},
+{t:`3.4 Contexto con -A y -B`,why:`Una línea suelta no cuenta la historia: importa lo que pasa antes y después.`,d:[`Ejecuta <code>grep -A3 "Accepted password for marta" auth-ejemplo.log</code>.`,`Prueba también <code>grep -B2 "Accepted password for marta" auth-ejemplo.log</code>.`],q:`¿Qué hacen -A y -B y qué ocurre justo después de que marta entre?`,a:`-A N muestra N líneas después de cada coincidencia y -B N, antes (-C N, a ambos lados). Tras el acceso aparecen la sesión abierta y dos comandos de sudo de marta: cat /etc/shadow y useradd -m soporte. Alguien que acaba de entrar y de inmediato lee las contraseñas cifradas y crea un usuario no se comporta como una usuaria normal.`}
+]},
+
+{t:`Parte 4. Del acceso al compromiso`,intro:`<p>El momento clave de un incidente es cuando un intento falla y otro acierta. A partir de ahí el atacante actúa con credenciales válidas.</p>`,steps:[
+{t:`4.1 Accesos correctos`,why:`Solo importa quién consiguió entrar.`,d:[`Ejecuta <code>grep Accepted auth-ejemplo.log</code>.`],q:`¿Qué tres accesos hay y cuál no encaja?`,a:`ana por clave pública desde 192.168.1.10 (una IP de red local); marta por contraseña desde 198.51.100.23; y soporte por contraseña desde 198.51.100.23. El de ana es normal. Los otros dos vienen de la misma IP externa, que antes falló 4 veces: es el patrón de una contraseña adivinada.`},
+{t:`4.2 Seguir a la IP sospechosa`,why:`Filtrar por IP reconstruye todo lo que hizo un origen.`,d:[`Ejecuta <code>grep -F 198.51.100.23 auth-ejemplo.log</code>.`],q:`Resume la secuencia de esa IP en tres frases.`,a:`Entre las 13:21 y las 14:05 prueba contraseñas contra ana, luis y marta. A las 14:20 entra como marta con una contraseña correcta. A las 18:30 vuelve a entrar, esta vez como soporte, una cuenta nueva. Misma IP, cuatro cuentas implicadas (ana, luis, marta y soporte) y dos accesos con éxito, el primero tras varios fallos.`},
+{t:`4.3 Qué hizo después`,why:`Entender la persistencia indica cuánto hay que limpiar.`,d:[`Ejecuta <code>grep -E "sudo:|useradd\\[|passwd\\[" auth-ejemplo.log</code>, (aparecerá también una línea normal de ana con apt update: ignórala), o filtra solo a marta con <code>grep "marta :" auth-ejemplo.log</code>.`],q:`¿Qué comandos ejecutó marta con sudo y qué busca con ellos?`,a:`cat /etc/shadow (leer los hashes de las contraseñas), useradd -m soporte (crear una cuenta nueva), passwd soporte (ponerle contraseña) y usermod -aG sudo soporte (darle permisos de administrador). El objetivo es la persistencia: una puerta trasera con cuenta propia y privilegios, que seguiría funcionando aunque se cambie la contraseña de marta. A las 18:31 el usuario soporte ya ejecuta una shell de root.`}
+]},
+
+{t:`Parte 5. Logs rotados y sesiones`,intro:`<p>Los logs antiguos se comprimen y rotan; un atacante a veces actuó hace días.</p>`,steps:[
+{t:`5.1 Buscar en logs comprimidos`,why:`En el mundo real, la evidencia suele estar en .gz.`,d:[`Comprime una copia: <code>gzip -k auth-ejemplo.log</code>.`,`Ejecuta <code>zgrep -c "Failed password" auth-ejemplo.log.gz</code> y <code>zcat auth-ejemplo.log.gz | head -n 2</code>.`,`En tu VM mira si hay rotados con <code>ls -l /var/log/auth.log*</code>.`],q:`¿Qué resultado das y qué ventaja tiene zgrep?`,a:`12, igual que sobre el fichero original. zgrep y zcat leen ficheros comprimidos sin descomprimirlos en disco. En /var/log verás cosas como auth.log.1 y auth.log.2.gz: son los periodos anteriores, y una búsqueda completa debe incluirlos todos, comprimidos o no: <code>sudo zgrep -h texto /var/log/auth.log*</code> (zgrep también lee ficheros sin comprimir; sudo hace falta porque los logs son de root y del grupo adm).`},
+{t:`5.2 Sesiones con last y lastb`,why:`Hay herramientas que ya resumen los logs de acceso.`,d:[`Ejecuta <code>last -n 5</code> y <code>sudo lastb -n 5</code>.`],q:`¿Qué diferencia hay entre last y lastb? Si lastb da un error, ¿por qué?`,a:`last lista los inicios de sesión correctos (lee /var/log/wtmp) y lastb los fallidos (lee /var/log/btmp). Si lastb dice que no existe el fichero o está vacío, tu sistema no registra fallos ahí: no hay ataques o los guarda en otro sitio, por ejemplo solo en el journal.`}
+]},
+
+{t:`Parte 6. Reto: informe, detección y limpieza`,intro:`<p>Cierras como lo haría un analista: contar qué pasó, proponer cómo detectarlo antes y dejar todo limpio.</p>`,steps:[
+{t:`6.1 Reglas de detección`,why:`Entender un ataque sirve para detectarlo la próxima vez.`,d:[`Piensa en lo que has visto y escribe tres reglas de alerta en palabras.`],q:`Propón tres reglas, cada una con su umbral o condición.`,a:`Ejemplos: 1) 5 o más fallos desde la misma IP en 2 minutos: alerta y bloqueo automático (herramientas como fail2ban hacen justo esto leyendo auth.log). 2) Un Accepted precedido de 3 o más fallos desde la misma IP en las últimas 24 horas, para atrapar el «low and slow»: prioridad alta. 3) Creación de un usuario y su paso al grupo sudo fuera de una ventana de cambios: crítica. Extras: acceso de una cuenta desde una IP externa nueva, o uso de root por SSH.`},
+{t:`6.2 Cronología e informe`,why:`Sin informe no hay respuesta organizada.`,d:[`Rellena la plantilla del final de la página con tu cronología.`],q:`Escribe una cronología de 5 líneas con hora, IP, usuario y evento, y las tres primeras acciones que recomiendas.`,a:`Ejemplo: 02:14-02:15 203.0.113.45 ataca por fuerza bruta (admin, test, oracle y root) sin éxito. 13:21-14:05 198.51.100.23 prueba ana, luis y marta, de forma lenta. 14:20 198.51.100.23 entra como marta. 14:21-14:23 marta (el atacante) lee /etc/shadow, crea soporte, le pone contraseña y le da sudo. 18:30 198.51.100.23 entra como soporte y abre una shell root. Acciones: 1) aislar el equipo y bloquear ambas IP; 2) bloquear soporte y marta y cerrar sus sesiones; 3) cambiar las contraseñas del sistema (los hashes de /etc/shadow quedan expuestos), exigir claves SSH y desactivar PasswordAuthentication y el acceso de root.`},
+{t:`6.3 Limpieza`,why:`Deja el sistema como estaba.`,d:[`Sal de la carpeta y bórrala: <code>cd ~ &amp;&amp; rm -r /tmp/practica-l4</code> y comprueba con <code>ls /tmp</code>.`],q:`¿Por qué es importante que los logs reales no se borren a mano y qué hace un atacante con ellos?`,a:`Los logs son la evidencia: borrarlos destruye la prueba de lo ocurrido. Los atacantes con privilegios intentan vaciarlos o editarlos para ocultar sus acciones, por eso en entornos reales se envían además a un servidor de logs remoto y se vigila que no desaparezcan líneas ni cambie su tamaño de forma anómala. Aquí solo borras tus ficheros de ejemplo.`}
+]}
+];
+var done={},total=0,root=document.getElementById("root");
+function sv(k,v){try{localStorage.setItem("p8:"+k,v)}catch(e){}}
+function ld(k){try{return localStorage.getItem("p8:"+k)||""}catch(e){return ""}}
+P.forEach(function(p,pi){
+ var h="<h2>"+p.t+"</h2><div>"+p.intro+"</div>";
+ p.steps.forEach(function(s,si){total++;var k=pi+"-"+si;
+  h+='<div class="step" id="s'+k+'"><h3>'+s.t+'</h3><p class="why">'+s.why+'</p><ol>'+s.d.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ol><div class="q">'+s.q+'</div><textarea data-k="'+k+'" aria-label="Tu respuesta" placeholder="Escribe aquí tu respuesta"></textarea><details><summary>Comprobar mi respuesta (escribe antes la tuya)</summary><div>'+s.a+'</div></details><label class="chk"><input type="checkbox" data-c="'+k+'"> Paso completado</label></div>'});
+ var d=document.createElement("div");d.innerHTML=h;root.appendChild(d)});
+function upd(){var n=Object.keys(done).length;document.getElementById("sc").textContent=n+" / "+total+" pasos";document.getElementById("pb").style.width=(n/total*100)+"%"}
+[].forEach.call(document.querySelectorAll("textarea[data-k]"),function(t){t.value=ld("t"+t.dataset.k);t.oninput=function(){sv("t"+t.dataset.k,t.value)}});
+[].forEach.call(document.querySelectorAll("input[data-c]"),function(c){var k=c.dataset.c;
+ function ap(){document.getElementById("s"+k).classList.toggle("done",c.checked);if(c.checked)done[k]=1;else delete done[k];upd()}
+ c.checked=ld("c"+k)==="1";ap();c.onchange=function(){sv("c"+k,c.checked?"1":"0");ap()}});
+var tp=document.getElementById("tpl");var s0=ld("tpl");if(s0)tp.value=s0;tp.oninput=function(){sv("tpl",tp.value)};
+upd();
+</script>
+</body>
+</html>

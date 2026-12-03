@@ -14,6 +14,7 @@ Prácticas guiadas paso a paso, publicadas con GitHub Pages y ordenadas por cate
 - [Práctica 5. Terminal de Linux: navegación, grep y tuberías](linux-terminal/)
 - [Práctica 6. Linux: usuarios, grupos y permisos](linux-permisos/)
 - [Práctica 7. Linux: procesos y red con ps, top, ss y netstat](linux-procesos-red/)
+- [Práctica 8. Linux: logs, journalctl y auth.log](linux-logs/)
 
 ## Cómo añadir una práctica nueva
 1. Crea una carpeta con nombre en minúsculas, sin espacios ni tildes.
