@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Prácticas de ciberseguridad</title>
-<meta name="description" content="Prácticas guiadas de ciberseguridad paso a paso: análisis de malware, Packet Tracer, Linux, Wireshark y hashes. Preparación del CCST y del CCNA CyberOps.">
+<meta name="description" content="Prácticas guiadas de ciberseguridad paso a paso: análisis de malware, Packet Tracer, Linux, Wireshark y hashes. Preparación del CCST Cybersecurity y del Cisco Certified Cybersecurity Associate (200-201 CBROPS).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%90%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#f4f1ec;--panel:#fffdf9;--ink:#1d2328;--mute:#5d666e;--line:#d9d3c8;--acc:#0d6b66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -33,7 +33,7 @@ li span{color:var(--mute);font-size:.95rem}
 <main>
 <h1>Prácticas de ciberseguridad</h1>
 <p class="mute">Prácticas guiadas paso a paso, ordenadas por categoría. Elige una para empezar.</p>
-<p class="mute">Cada práctica es independiente: se hace sola, sin haber hecho ninguna otra. Las de Linux, Wireshark y hashes parten de una VM Ubuntu o Debian limpia (instantánea «base-limpia»); sirven también para la VM de Cisco «Cybersecurity LabVM Workstation», y los pasos de VirtualBox traen su equivalente en VMware.</p>
+<p class="mute">Cada práctica es independiente: se hace sola, sin haber hecho ninguna otra. Las de ANY.RUN solo necesitan un navegador (basta la cuenta gratuita, y solo para leer informes públicos) y la de ACLs necesita Cisco Packet Tracer, empezando con un proyecto nuevo. Las de Linux, Wireshark y hashes parten de una VM Ubuntu o Debian limpia (instantánea «base-limpia»); sirven también para la VM de Cisco «Cybersecurity LabVM Workstation», y los pasos de VirtualBox traen su equivalente en VMware.</p>
 <nav aria-label="Categorías">
 <a href="#malware">Análisis de malware (3)</a>
 <a href="#redes">Seguridad de redes (1)</a>
@@ -61,7 +61,7 @@ li span{color:var(--mute);font-size:.95rem}
 </section>
 <section id="linux" aria-labelledby="h-linux">
 <h2 id="h-linux">Linux para seguridad <small>5 prácticas</small></h2>
-<p>Practicas en tu propia máquina virtual los comandos que usa un analista para leer logs.</p>
+<p>Practicas en tu propia máquina virtual los comandos que usa un analista para investigar y proteger un sistema Linux.</p>
 <ul>
 <li><a href="linux-terminal/"><b>Práctica 5. Terminal de Linux: navegación, grep y tuberías</b><span>Navegas por el sistema, lees logs con cat, head, tail y less, filtras con grep y reconstruyes un ataque de fuerza bruta con tuberías.</span></a></li>
 <li><a href="linux-permisos/"><b>Práctica 6. Linux: usuarios, grupos y permisos</b><span>Lees y cambias permisos con chmod y chown, compartes con grupos, limitas sudo a un solo comando y auditas errores típicos.</span></a></li>
